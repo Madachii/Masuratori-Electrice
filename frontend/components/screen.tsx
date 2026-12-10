@@ -20,7 +20,9 @@ export function Screen({
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerClassName={cn('px-4 pb-12 pt-6 md:px-8', contentClassName)}>
-        <View className="w-full max-w-[1200px] gap-6 self-center">{children}</View>
+        <View role="main" className="w-full max-w-[1200px] gap-6 self-center">
+          {children}
+        </View>
       </ScrollView>
       {after}
     </SafeAreaView>
@@ -31,7 +33,9 @@ export function Screen({
 export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <View className="gap-1">
-      <Text className="font-display-bold text-4xl tracking-tight">{title}</Text>
+      <Text role="heading" aria-level={1} className="font-display-bold text-4xl tracking-tight">
+        {title}
+      </Text>
       {subtitle ? <Text className="text-muted-foreground">{subtitle}</Text> : null}
     </View>
   );

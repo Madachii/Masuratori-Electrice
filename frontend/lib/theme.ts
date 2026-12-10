@@ -13,7 +13,7 @@ export const THEME = {
     destructive: 'hsl(0 70% 46%)',
     destructiveForeground: 'hsl(0 0% 100%)',
     border: 'hsl(220 13% 89%)',
-    ok: 'hsl(142 64% 30%)',
+    ok: 'hsl(142 64% 28%)',
   },
   dark: {
     background: 'hsl(225 14% 6%)',

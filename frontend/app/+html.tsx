@@ -11,11 +11,12 @@ export default function Root({ children }: PropsWithChildren) {
   // without headNodes and bodyNodes the page renders but the app never starts.
   const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } = useServerDocumentContext();
   return (
-    <html lang="en" {...htmlAttributes} className={cn('bg-background', htmlAttributes?.className)}>
+    <html lang="ro" {...htmlAttributes} className={cn('bg-background', htmlAttributes?.className)}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <title>Măsurători electrice</title>
 
         {/*
           Disable body scrolling on web. This makes ScrollView components work closer to how they do on native.

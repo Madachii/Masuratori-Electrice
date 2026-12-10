@@ -34,14 +34,14 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Acasă',
-          tabBarIcon: ({ color, size }) => <HouseIcon color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <HouseIcon color={color} size={size} aria-hidden />,
         }}
       />
       <Tabs.Screen
         name="marimi"
         options={{
           title: 'Mărimi',
-          tabBarIcon: ({ color, size }) => <ListIcon color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <ListIcon color={color} size={size} aria-hidden />,
           tabBarBadge: errors.length > 0 ? errors.length : undefined,
         }}
       />
@@ -49,7 +49,7 @@ export default function TabsLayout() {
         name="contoare"
         options={{
           title: 'Contoare',
-          tabBarIcon: ({ color, size }) => <GaugeIcon color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <GaugeIcon color={color} size={size} aria-hidden />,
         }}
       />
     </Tabs>

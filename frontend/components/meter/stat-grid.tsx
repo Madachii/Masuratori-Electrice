@@ -25,6 +25,7 @@ export function StatGrid({ stats, wide }: { stats: Stat[]; wide: boolean }) {
         <Pressable
           key={id}
           onPress={() => openMeasurement(id)}
+          accessibilityRole="button"
           style={{ width: `${100 / columns}%` }}
           className={cn(
             'min-h-[104px] gap-1 p-5 active:bg-muted web:hover:bg-muted/50',

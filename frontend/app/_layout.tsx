@@ -1,6 +1,8 @@
 import '@/global.css';
 
 import { MeterProvider } from '@/hooks/meter-context';
+import { LABEL } from '@/lib/format';
+import type { MeasurementId } from '@/lib/measurements';
 import { NAV_THEME } from '@/lib/theme';
 import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
 import {
@@ -10,7 +12,7 @@ import {
 } from '@expo-google-fonts/space-grotesk';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import { PortalHost } from '@rn-primitives/portal';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
@@ -28,8 +30,23 @@ export {
 
 SplashScreen.preventAutoHideAsync();
 
+const APP_TITLE = 'Măsurători electrice';
+const SCREEN_TITLES: Record<string, string> = {
+  '/': 'Acasă',
+  '/marimi': 'Mărimi',
+  '/contoare': 'Contoare',
+};
+
+/** The browser tab's title, which screen readers also announce: the screen, then the app. */
+function pageTitle(pathname: string) {
+  const id = pathname.match(/^\/marime\/([^/]+)$/)?.[1];
+  const screen = id ? LABEL[decodeURIComponent(id) as MeasurementId] : SCREEN_TITLES[pathname];
+  return screen ? `${screen} · ${APP_TITLE}` : APP_TITLE;
+}
+
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
+  const pathname = usePathname();
   const [loaded, error] = useFonts({
     SpaceGrotesk_600SemiBold,
     SpaceGrotesk_700Bold,
@@ -46,6 +63,10 @@ export default function RootLayout() {
     if (Platform.OS === 'web')
       document.documentElement.classList.toggle('dark', colorScheme === 'dark');
   }, [colorScheme]);
+
+  React.useEffect(() => {
+    if (Platform.OS === 'web') document.title = pageTitle(pathname);
+  }, [pathname]);
 
   if (!loaded && !error) return null;
 

@@ -34,10 +34,19 @@ export function EnergyCounter({
     ? String(Math.floor(wh / 1000)).padStart(MIN_DIGITS, '0')
     : '–'.repeat(MIN_DIGITS);
   const frac = ok ? String(wh % 1000).padStart(3, '0') : '–––';
+  // The drum digits read one by one ("dash dash dash…"); screen readers get the value in one go.
+  const spoken = ok
+    ? `${Math.floor(wh / 1000)},${frac} kWh`
+    : m && !m.valid
+      ? 'valoare invalidă'
+      : 'indisponibilă';
 
   return (
     <Card className={cn('justify-between gap-5 p-6', className)}>
-      <Pressable onPress={() => openMeasurement('E_ACTIVE_COMB')} className="gap-5">
+      <Pressable
+        onPress={() => openMeasurement('E_ACTIVE_COMB')}
+        accessibilityRole="button"
+        className="gap-5">
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-1">
             <Text className="font-display text-xl">Energie activă combinată</Text>
@@ -46,7 +55,7 @@ export function EnergyCounter({
           <ErrorTag m={m} />
         </View>
 
-        <View className="flex-row flex-wrap items-end gap-y-2">
+        <View role="img" aria-label={spoken} className="flex-row flex-wrap items-end gap-y-2">
           {thousands(whole).map((group, g) => (
             <View key={g} className={cn('flex-row', large ? 'mr-3 gap-1' : 'mr-1.5 gap-[3px]')}>
               {group.split('').map((d, i) => (

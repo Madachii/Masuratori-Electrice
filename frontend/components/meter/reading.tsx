@@ -144,7 +144,9 @@ export function ErrorTag({ m, className }: { m?: Measurement; className?: string
 export function SectionHeading({ title, note }: { title: string; note?: string }) {
   return (
     <View className="flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <Text className="font-display-bold text-xl tracking-tight">{title}</Text>
+      <Text role="heading" aria-level={2} className="font-display-bold text-xl tracking-tight">
+        {title}
+      </Text>
       {note ? <Text className="text-sm text-muted-foreground">{note}</Text> : null}
     </View>
   );
