@@ -10,7 +10,17 @@ import { Text } from '@/components/ui/text';
 import { POLL_MS, useMeterContext } from '@/hooks/meter-context';
 import { useBackendSeries, type SeriesRange } from '@/hooks/use-series';
 import { MEASUREMENT_GROUPS } from '@/lib/dashboard';
-import { ERROR_LABEL, LABEL, clock, de, num, rawText, seriesScale, shortDate } from '@/lib/format';
+import {
+  ERROR_LABEL,
+  LABEL,
+  clock,
+  dateTime,
+  de,
+  num,
+  rawText,
+  seriesScale,
+  shortDate,
+} from '@/lib/format';
 import {
   CROSS_CHECKED,
   DEF_BY_ID,
@@ -24,7 +34,7 @@ import { cn } from '@/lib/utils';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CheckIcon, ChevronLeftIcon, MinusIcon, XIcon } from 'lucide-react-native';
 import * as React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 export default function MeasurementDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -153,6 +163,7 @@ const RANGES: { value: SeriesRange; label: string }[] = [
 function TrendCard({ def }: { def: MeasurementDef }) {
   const { meter, readings } = useMeterContext();
   const [range, setRange] = React.useState<SeriesRange>('all');
+  const [table, setTable] = React.useState(false);
   const backend = useBackendSeries(def, meter.id, range, readings.updatedAt);
   const values = backend ? backend.points.map((p) => p.v) : (readings.history[def.id] ?? []);
   const times = backend?.points.map((p) => p.at);
@@ -175,6 +186,38 @@ function TrendCard({ def }: { def: MeasurementDef }) {
   // Dates under the chart; hours when every reading is from the same day.
   const sameDay = !!times && shortDate(times[0]) === shortDate(times[times.length - 1]);
   const when = (ms: number) => (sameDay ? clock(ms).slice(0, 5) : shortDate(ms));
+
+  // Each reading's moment: from the stored history, or counted back from now for the readings
+  // since the app opened (one every POLL_MS).
+  const at = (i: number) =>
+    times
+      ? dateTime(times[i])
+      : i === data.length - 1
+        ? 'acum'
+        : `acum ${span(data.length - 1 - i, POLL_MS)}`;
+  const scaled = band && {
+    lo: band.lo * factor,
+    hi: band.hi * factor,
+    nominal: band.nominal !== undefined ? band.nominal * factor : undefined,
+  };
+  const outsideCount = scaled ? data.filter((v) => v < scaled.lo || v > scaled.hi).length : 0;
+  const summary =
+    data.length > 1
+      ? [
+          `${LABEL[def.id]}, ${data.length} ${de(data.length)}citiri de la ${at(0)} până ${times ? `la ${at(data.length - 1)}` : 'acum'}`,
+          `între ${num(Math.min(...data), decimals)} și ${num(Math.max(...data), decimals)} ${unit}`,
+          `ultima ${num(data[data.length - 1], decimals)} ${unit}`,
+          scaled
+            ? outsideCount === 0
+              ? 'toate în banda normală'
+              : outsideCount === 1
+                ? 'una în afara benzii normale'
+                : `${outsideCount} ${de(outsideCount)}în afara benzii normale`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : undefined;
 
   const empty = backend
     ? backend.loading
@@ -206,8 +249,12 @@ function TrendCard({ def }: { def: MeasurementDef }) {
             times={times}
             height={160}
             axis
-            nominal={band?.nominal}
-            decimals={band?.decimals ?? decimals}
+            band={scaled}
+            decimals={decimals}
+            unit={unit}
+            when={at}
+            summary={summary}
+            dim={!!backend?.loading}
           />
           {times ? (
             <View className="flex-row justify-between">
@@ -219,6 +266,40 @@ function TrendCard({ def }: { def: MeasurementDef }) {
       ) : (
         <NoTrend height={120} text={empty} />
       )}
+      {data.length > 1 && scaled ? (
+        <View className="flex-row flex-wrap gap-x-4 gap-y-1">
+          <View className="flex-row items-center gap-1.5">
+            <View className="h-3 w-4 bg-band/25" />
+            <Text className="text-sm text-muted-foreground">
+              banda normală {num(scaled.lo, band!.decimals)}–{num(scaled.hi, band!.decimals)} {unit}
+            </Text>
+          </View>
+          {outsideCount > 0 ? (
+            <View className="flex-row items-center gap-1.5">
+              <View className="size-2.5 rounded-full bg-destructive" />
+              <Text className="text-sm text-muted-foreground">
+                {outsideCount === 1
+                  ? 'o citire în afara benzii'
+                  : `${outsideCount} ${de(outsideCount)}citiri în afara benzii`}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+      {data.length > 1 ? (
+        <Pressable
+          onPress={() => setTable((v) => !v)}
+          accessibilityRole="button"
+          aria-expanded={table}
+          className="-my-1 self-start py-1">
+          <Text className="font-sans-semibold text-primary">
+            {table ? 'Ascunde valorile' : 'Arată valorile'}
+          </Text>
+        </Pressable>
+      ) : null}
+      {table && data.length > 1 ? (
+        <ValueTable data={data} at={at} decimals={decimals} unit={unit} band={scaled} />
+      ) : null}
       {backend && backend.dropped > 0 ? (
         <Text className="text-sm text-muted-foreground">
           {backend.dropped === 1
@@ -240,6 +321,61 @@ function TrendCard({ def }: { def: MeasurementDef }) {
         </View>
       ) : null}
     </Card>
+  );
+}
+
+/** Every value of the chart, newest first: what the chart shows, readable without seeing it. */
+function ValueTable({
+  data,
+  at,
+  decimals,
+  unit,
+  band,
+}: {
+  data: number[];
+  at: (i: number) => string;
+  decimals: number;
+  unit: string;
+  band?: { lo: number; hi: number };
+}) {
+  const rows = data.map((v, i) => i).reverse();
+  return (
+    <ScrollView
+      nestedScrollEnabled
+      // Reachable with the keyboard, so the rows can be scrolled without a mouse.
+      tabIndex={0}
+      style={{ maxHeight: 264 }}
+      className="rounded-lg border border-border"
+      role="table"
+      aria-label="Valorile din grafic">
+      <View role="row" className="flex-row border-b border-border bg-muted px-3 py-1.5">
+        <Text
+          role="columnheader"
+          className="flex-1 font-sans-semibold text-sm text-muted-foreground">
+          Citit
+        </Text>
+        <Text role="columnheader" className="font-sans-semibold text-sm text-muted-foreground">
+          Valoare
+        </Text>
+      </View>
+      {rows.map((i) => {
+        const off = !!band && (data[i] < band.lo || data[i] > band.hi);
+        return (
+          <View key={i} role="row" className="flex-row border-b border-border/50 px-3 py-1.5">
+            <Text role="cell" className="flex-1 text-sm text-muted-foreground">
+              {at(i)}
+            </Text>
+            <Text
+              role="cell"
+              className={cn('text-sm', off && 'font-sans-semibold text-destructive')}
+              style={{ fontVariant: ['tabular-nums'] }}>
+              {num(data[i], decimals)} {unit}
+              {off ? ' · în afara benzii' : ''}
+            </Text>
+          </View>
+        );
+      })}
+    </ScrollView>
   );
 }
 

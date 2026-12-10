@@ -3,134 +3,267 @@ import { num } from '@/lib/format';
 import { THEME } from '@/lib/theme';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
-import { View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
-
-/** Up to this many values each one gets a dot, so sparse readings (weekly) stay visible. */
-const DOTS_UP_TO = 40;
+import { View, type GestureResponderEvent } from 'react-native';
+import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 
 /** Rough width of one character of the axis labels (text-xs), to leave room for them. */
 const CHAR_WIDTH = 7;
+/** Room above and below the line, so the end dots are not cut off. */
+const INSET = 6;
+
+/** 1, 2, 2.5 or 5 times a power of ten: a step that gives round tick labels. */
+function niceStep(raw: number) {
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / power;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * power;
+}
+
+/** Round tick values covering lo..hi, three to five of them. */
+export function niceTicks(lo: number, hi: number) {
+  const span = hi - lo || Math.abs(hi) * 0.02 || 1;
+  const step = niceStep(span / 3);
+  const first = Math.floor((lo - span * 0.05) / step) * step;
+  const last = Math.ceil((hi + span * 0.05) / step) * step;
+  const ticks: number[] = [];
+  for (let v = first; v <= last + step / 2; v += step) ticks.push(Number(v.toFixed(6)));
+  return ticks;
+}
+
+const decimalsOf = (step: number) =>
+  Number.isInteger(step) ? 0 : step * 10 === Math.round(step * 10) ? 1 : 2;
 
 /**
- * Trend line with a filled area that fills the width of its parent.
- * With `axis` it also labels three values on the left and draws `nominal` as a dashed line.
- * With `times` (ms, same length as `data`) values are placed by when they were read, so gaps
- * between readings show; otherwise they are evenly spaced.
+ * One measurement over time, as a 2px line that fills the width of its parent.
+ * - `axis` adds round tick values on the left, with hairline gridlines.
+ * - `band` shades the normal operating band, draws `nominal` as a reference line and marks the
+ *   readings outside the band with a red dot.
+ * - `times` (ms, same length as `data`) places values by when they were read, so gaps between
+ *   readings show; otherwise they are evenly spaced.
+ * - `when(i)` names the moment of reading i in the readout that follows the pointer or finger.
+ * - `dim` holds the chart at reduced opacity while newer data loads, instead of hiding it.
+ * There is no filled area: the value axis does not start at zero, so a filled area would show an
+ * amount that is not there.
  */
 export function TrendChart({
   data,
   times,
   height = 80,
   axis,
-  nominal,
+  band,
   decimals = 0,
+  unit,
+  when,
+  summary,
+  dim,
 }: {
   data: number[];
   times?: number[];
   height?: number;
   axis?: boolean;
-  nominal?: number;
+  band?: { lo: number; hi: number; nominal?: number };
   decimals?: number;
+  unit?: string;
+  when?: (i: number) => string;
+  /** What the chart shows, in words, for screen readers. */
+  summary?: string;
+  dim?: boolean;
 }) {
   const [width, setWidth] = React.useState(0);
+  const [active, setActive] = React.useState<number | null>(null);
   const { colorScheme } = useColorScheme();
   const t = THEME[colorScheme ?? 'light'];
 
-  let lo = Math.min(...data, ...(nominal !== undefined ? [nominal] : []));
-  let hi = Math.max(...data, ...(nominal !== undefined ? [nominal] : []));
-  if (axis) {
-    // Some room above and below, so the line doesn't touch the labels.
-    const padding = (hi - lo || Math.abs(hi) * 0.02 || 1) * 0.25;
-    lo -= padding;
-    hi += padding;
-  }
+  const dataLo = Math.min(...data, ...(band?.nominal !== undefined ? [band.nominal] : []));
+  const dataHi = Math.max(...data, ...(band?.nominal !== undefined ? [band.nominal] : []));
+  const ticks = axis ? niceTicks(dataLo, dataHi) : [];
+  const lo = axis ? ticks[0] : dataLo;
+  const hi = axis ? ticks[ticks.length - 1] : dataHi;
   const span = hi - lo || 1;
-  const labels = axis ? [hi, (hi + lo) / 2, lo].map((g) => num(g, decimals)) : [];
+  const tickDecimals = axis && ticks.length > 1 ? decimalsOf(ticks[1] - ticks[0]) : 0;
+  const labels = ticks.map((g) => num(g, tickDecimals));
   const left = axis ? Math.max(...labels.map((l) => l.length)) * CHAR_WIDTH + 8 : 0;
   // Room on the right for the last dot.
-  const plot = Math.max(0, width - left - (axis ? 6 : 0));
-  const inset = axis ? 8 : 4;
-  const y = (v: number) => inset + (1 - (v - lo) / span) * (height - 2 * inset);
+  const plot = Math.max(0, width - left - INSET);
+  const inset = axis ? 0 : INSET;
+  const top = axis ? INSET + 2 : inset;
+  const y = (v: number) =>
+    top + (1 - (v - lo) / span) * (height - top - (axis ? INSET + 2 : inset));
+
+  const t0 = times?.[0] ?? 0;
+  const tSpan = times ? times[times.length - 1] - t0 || 1 : 1;
+  const x = (i: number) =>
+    left + (times ? (times[i] - t0) / tSpan : data.length > 1 ? i / (data.length - 1) : 1) * plot;
+  const outside = (v: number) => !!band && (v < band.lo || v > band.hi);
+
+  const nearest = (px: number) => {
+    let best = 0;
+    for (let i = 1; i < data.length; i++)
+      if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
+    return best;
+  };
+  const follow = (px: number | undefined) => {
+    if (px === undefined || plot <= 0 || data.length < 2) return;
+    setActive(nearest(px));
+  };
+  const fromTouch = (e: GestureResponderEvent) => follow(e.nativeEvent.locationX);
 
   let chart = null;
   if (plot > 0 && data.length > 1) {
-    const t0 = times?.[0] ?? 0;
-    const tSpan = times ? times[times.length - 1] - t0 || 1 : 1;
-    const x = (i: number) =>
-      left + (times ? (times[i] - t0) / tSpan : i / (data.length - 1)) * plot;
-    const pts = data.map((v, i) => [x(i), y(v)]);
+    const pts = data.map((v, i) => [x(i), y(v)] as const);
     const line = pts
-      .map(([x, py], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${py.toFixed(1)}`)
+      .map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`)
       .join(' ');
-    const grid = axis ? [hi, (hi + lo) / 2, lo] : [];
+    const bandTop = band ? y(Math.min(band.hi, hi)) : 0;
+    const bandBottom = band ? y(Math.max(band.lo, lo)) : 0;
+    const last = pts[pts.length - 1];
     chart = (
       <Svg width={width} height={height}>
-        {grid.map((g, i) => (
+        {band && bandBottom > bandTop ? (
+          <Rect
+            x={left}
+            y={bandTop}
+            width={plot}
+            height={bandBottom - bandTop}
+            fill={t.band}
+            fillOpacity={colorScheme === 'dark' ? 0.16 : 0.12}
+          />
+        ) : null}
+        {ticks.map((g) => (
           <Line
-            key={i}
+            key={g}
             x1={left}
-            x2={width}
+            x2={left + plot}
             y1={y(g)}
             y2={y(g)}
             stroke={t.border}
+            strokeOpacity={0.6}
             strokeWidth={1}
           />
         ))}
-        {nominal !== undefined ? (
+        {band?.nominal !== undefined ? (
           <Line
             x1={left}
-            x2={width}
-            y1={y(nominal)}
-            y2={y(nominal)}
+            x2={left + plot}
+            y1={y(band.nominal)}
+            y2={y(band.nominal)}
+            stroke={t.band}
+            strokeWidth={1}
+          />
+        ) : null}
+        {active !== null ? (
+          <Line
+            x1={pts[active][0]}
+            x2={pts[active][0]}
+            y1={0}
+            y2={height}
             stroke={t.mutedForeground}
-            strokeOpacity={0.5}
-            strokeDasharray="5 5"
+            strokeWidth={1}
           />
         ) : null}
         <Path
-          d={`${line} L${left + plot},${height} L${left},${height} Z`}
-          fill={t.primary}
-          fillOpacity={colorScheme === 'dark' ? 0.18 : 0.12}
-        />
-        <Path
           d={line}
           stroke={t.primary}
-          strokeWidth={2.5}
+          strokeWidth={2}
           fill="none"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
-        {axis && data.length <= DOTS_UP_TO
-          ? pts.map(([px, py], i) => (
-              <Circle
-                key={i}
-                cx={px}
-                cy={py}
-                r={3.5}
-                fill={t.card}
-                stroke={t.primary}
-                strokeWidth={2}
-              />
-            ))
-          : null}
+        {/* Readings outside the band, red with a ring in the card color so they read on the line. */}
+        {pts.map(([px, py], i) =>
+          outside(data[i]) ? (
+            <Circle
+              key={i}
+              cx={px}
+              cy={py}
+              r={4}
+              fill={t.destructive}
+              stroke={t.card}
+              strokeWidth={2}
+            />
+          ) : null
+        )}
+        <Circle
+          cx={last[0]}
+          cy={last[1]}
+          r={4}
+          fill={outside(data[data.length - 1]) ? t.destructive : t.primary}
+          stroke={t.card}
+          strokeWidth={2}
+        />
+        {active !== null ? (
+          <Circle
+            cx={pts[active][0]}
+            cy={pts[active][1]}
+            r={5}
+            fill={outside(data[active]) ? t.destructive : t.primary}
+            stroke={t.card}
+            strokeWidth={2}
+          />
+        ) : null}
       </Svg>
     );
   }
 
+  // The readout sits inside the chart beside the crosshair (right of it, or left near the right
+  // edge), in the half away from the reading, so it covers neither the point nor the card above.
+  const READOUT_WIDTH = 132;
+  const readout =
+    active !== null
+      ? {
+          left:
+            x(active) + 8 + READOUT_WIDTH <= width
+              ? x(active) + 8
+              : Math.max(0, x(active) - 8 - READOUT_WIDTH),
+          ...(y(data[active]) > height / 2 ? { top: 0 } : { bottom: 0 }),
+        }
+      : null;
+
   return (
-    <View style={{ height }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View
+      role="img"
+      aria-label={summary}
+      style={{ height, opacity: dim ? 0.4 : 1 }}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {chart}
       {chart
-        ? labels.map((label, i) => (
+        ? ticks.map((g, i) => (
             <Text
-              key={i}
+              key={g}
               className="absolute left-0 text-xs text-muted-foreground"
-              style={{ top: y([hi, (hi + lo) / 2, lo][i]) - 8 }}>
-              {label}
+              style={{ top: y(g) - 8, fontVariant: ['tabular-nums'] }}>
+              {labels[i]}
             </Text>
           ))
         : null}
+      {chart ? (
+        // A layer over the whole plot: the pointer or finger only has to be near a reading in
+        // time, never on the 2px line.
+        <View
+          className="absolute inset-0"
+          onStartShouldSetResponder={() => true}
+          onMoveShouldSetResponder={() => true}
+          onResponderGrant={fromTouch}
+          onResponderMove={fromTouch}
+          onResponderRelease={() => setActive(null)}
+          onResponderTerminate={() => setActive(null)}
+          onPointerMove={(e) =>
+            e.nativeEvent.pointerType === 'mouse' ? follow(e.nativeEvent.offsetX) : undefined
+          }
+          onPointerLeave={() => setActive(null)}
+        />
+      ) : null}
+      {chart && active !== null && readout ? (
+        <View
+          pointerEvents="none"
+          className="absolute rounded-[2px] border border-border bg-card px-2 py-1"
+          style={{ ...readout, width: READOUT_WIDTH }}>
+          <Text className="font-sans-semibold text-sm" style={{ fontVariant: ['tabular-nums'] }}>
+            {num(data[active], decimals)}
+            {unit ? ` ${unit}` : ''}
+          </Text>
+          {when ? <Text className="text-xs text-muted-foreground">{when(active)}</Text> : null}
+        </View>
+      ) : null}
     </View>
   );
 }

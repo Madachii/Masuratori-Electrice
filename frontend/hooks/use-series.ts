@@ -28,12 +28,19 @@ export function useBackendSeries(
   refreshKey: unknown
 ): Series | null {
   const enabled = !!API_URL && !!counter && hasSeries(def.id);
-  // What the stored series was fetched for. When the counter, measurement or range changes it
-  // starts over empty, so one counter's history never shows under another; a new reading only
-  // refreshes it in place.
-  const key = `${counter}|${def.id}|${range}`;
+  // What the stored series was fetched for. When the counter or measurement changes it starts
+  // over empty, so one counter's history never shows under another. When only the range changes
+  // the old series stays, marked as loading, so the chart can stay in place, dimmed, instead of
+  // vanishing. A new reading only refreshes it in place.
+  const source = `${counter}|${def.id}`;
+  const key = `${source}|${range}`;
   const [stored, setStored] = React.useState<{ key: string; series: Series }>({ key, series: EMPTY });
-  const series = stored.key === key ? stored.series : EMPTY;
+  const series =
+    stored.key === key
+      ? stored.series
+      : stored.key.startsWith(`${source}|`)
+        ? { ...stored.series, loading: true, error: null }
+        : EMPTY;
 
   React.useEffect(() => {
     if (!enabled) return;
