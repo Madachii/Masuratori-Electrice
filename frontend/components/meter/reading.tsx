@@ -55,7 +55,7 @@ export function Reading({
     <View className={cn('flex-row items-baseline gap-1', className)}>
       <Text
         className={cn(
-          'font-display-bold tracking-tight',
+          'font-display-bold',
           VALUE_SIZE[size],
           invalid && 'text-muted-foreground'
         )}
@@ -122,12 +122,12 @@ export function Pill({
   return (
     <View
       className={cn(
-        'shrink-0 flex-row items-center gap-1.5 self-start rounded-full px-3 py-1',
+        'shrink-0 flex-row items-center gap-1.5 self-start rounded-[2px] px-2 py-0.5',
         PILL_TONE[tone],
         className
       )}>
       {icon}
-      <Text className={cn('text-sm font-semibold', PILL_TEXT[tone])}>{children}</Text>
+      <Text className={cn('text-sm font-sans-semibold', PILL_TEXT[tone])}>{children}</Text>
     </View>
   );
 }
@@ -141,12 +141,21 @@ export function ErrorTag({ m, className }: { m?: Measurement; className?: string
   );
 }
 
+/**
+ * A section's name on an engraved plate, as switchgear labels its feeders. Capitals here follow
+ * that convention; screen readers still get the name as written.
+ */
 export function SectionHeading({ title, note }: { title: string; note?: string }) {
   return (
-    <View className="flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-      <Text role="heading" aria-level={2} className="font-display-bold text-xl tracking-tight">
-        {title}
-      </Text>
+    <View className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <View className="rounded-[2px] bg-plate px-2.5 py-1">
+        <Text
+          role="heading"
+          aria-level={2}
+          className="font-display text-[15px] uppercase leading-5 tracking-[1.5px] text-plate-foreground">
+          {title}
+        </Text>
+      </View>
       {note ? <Text className="text-sm text-muted-foreground">{note}</Text> : null}
     </View>
   );

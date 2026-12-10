@@ -41,7 +41,7 @@ export function Sheet({
         <View
           className={cn(
             'w-full border-border bg-background',
-            wide ? 'max-w-[560px] rounded-xl border' : 'rounded-t-2xl border-t'
+            wide ? 'max-w-[560px] rounded-lg border' : 'rounded-t-lg border-t'
           )}
           style={{ maxHeight: height * (wide ? 0.8 : 0.85) }}>
           <View className="flex-row items-start gap-3 border-b border-border px-5 pb-4 pt-5">
@@ -97,7 +97,7 @@ export function SheetOption({
         disabled && 'opacity-50'
       )}>
       <View className="flex-1 gap-0.5">
-        <Text className="text-sm font-medium">{title}</Text>
+        <Text className="text-sm font-sans-medium">{title}</Text>
         {note || description ? (
           <Text className="text-xs text-muted-foreground">{note ?? description}</Text>
         ) : null}
@@ -110,7 +110,7 @@ export function SheetOption({
 export function SheetSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View>
-      <Text className="pb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      <Text className="pb-2 text-xs font-sans-medium uppercase tracking-wider text-muted-foreground">
         {title}
       </Text>
       {children}

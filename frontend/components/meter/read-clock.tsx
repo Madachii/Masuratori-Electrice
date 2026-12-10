@@ -71,7 +71,7 @@ export function ReadClock({
 
 function StatusPill({ dot, children }: { dot: string; children: React.ReactNode }) {
   return (
-    <View className="flex-row items-center gap-2 self-start rounded-full border border-border bg-card px-3.5 py-1.5">
+    <View className="flex-row items-center gap-2 self-start py-1">
       <View className={cn('size-2 rounded-full', dot)} />
       <Text className="text-sm text-muted-foreground" style={TABULAR}>
         {children}
@@ -82,10 +82,10 @@ function StatusPill({ dot, children }: { dot: string; children: React.ReactNode 
 
 function Warning({ icon, title, body }: { icon: typeof ClockIcon; title: string; body: string }) {
   return (
-    <View className="flex-row gap-3 rounded-2xl bg-warn-soft p-4">
+    <View className="flex-row gap-3 rounded-lg bg-warn-soft p-4">
       <Icon as={icon} className="mt-0.5 size-5 text-warn" />
       <View className="flex-1 gap-0.5">
-        <Text className="font-semibold text-warn">{title}</Text>
+        <Text className="font-sans-semibold text-warn">{title}</Text>
         <Text className="text-sm text-foreground" style={TABULAR}>
           {body}
         </Text>

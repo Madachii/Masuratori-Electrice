@@ -26,7 +26,7 @@ export function ValidationBanner({
       onPress={onPress}
       accessibilityRole="button"
       className={cn(
-        'gap-4 rounded-2xl border p-4',
+        'gap-4 rounded-lg border p-4',
         ok ? 'border-transparent bg-ok-soft' : 'border-destructive/30 bg-destructive-soft'
       )}>
       <View className="flex-row items-center gap-3">
@@ -42,7 +42,7 @@ export function ValidationBanner({
           )}
         </View>
         <View className="flex-1 gap-0.5">
-          <Text className="font-semibold">
+          <Text className="font-sans-semibold">
             {ok
               ? total === 1
                 ? 'Mărimea citită este validă'
@@ -63,9 +63,9 @@ export function ValidationBanner({
       {ok ? null : (
         <View className="gap-3">
           {errors.slice(0, 3).map((id) => (
-            <View key={id} className="flex-row items-center gap-3 rounded-xl bg-card px-4 py-3">
+            <View key={id} className="flex-row items-center gap-3 rounded-[2px] bg-card px-4 py-3">
               <View className="flex-1 gap-0.5">
-                <Text className="font-semibold">{LABEL[id]}</Text>
+                <Text className="font-sans-semibold">{LABEL[id]}</Text>
                 <Text className="text-sm text-muted-foreground">raw {rawText(snapshot[id]!)}</Text>
               </View>
               <ErrorTag m={snapshot[id]} className="self-center" />

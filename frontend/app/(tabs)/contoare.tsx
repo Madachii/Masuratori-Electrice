@@ -37,7 +37,7 @@ export default function Meters() {
       <ScreenTitle title="Contoare" subtitle={LOCATION} />
 
       {meters.length >= SEARCH_FROM ? (
-        <View className="h-14 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4">
+        <View className="h-14 flex-row items-center gap-3 rounded-lg border border-border bg-card px-4">
           <Icon as={SearchIcon} className="size-5 text-muted-foreground" />
           <TextInput
             value={query}
@@ -96,11 +96,11 @@ function MeterRow({
         !first && 'border-t border-border',
         selected ? 'bg-primary-soft' : 'active:bg-muted web:hover:bg-muted/50'
       )}>
-      <View className="size-12 items-center justify-center rounded-2xl bg-primary-soft">
+      <View className="size-12 items-center justify-center rounded-lg bg-primary-soft">
         <Icon as={GaugeIcon} className="size-6 text-primary" />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text className={cn('text-lg', selected && 'font-semibold')}>{meter.name}</Text>
+        <Text className={cn('text-lg', selected && 'font-sans-semibold')}>{meter.name}</Text>
         {selected ? (
           <ReadStatus meter={meter} />
         ) : (

@@ -2,73 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * "Tabloul electric": the colours of a distribution board. RAL 7035 cabinet grey, engraved
+ * label black, RAL 5005 signal blue for what can be pressed, indicator-lamp green and red,
+ * safety yellow for warnings, and the conductor colours of IEC 60445 for the phases
+ * (L1 brown, L2 black, L3 grey). The dark theme is the same board in RAL 7016 anthracite.
+ */
 @layer base {
   :root {
-    --background: 220 14% 96%;
-    --foreground: 222 18% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 18% 11%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 18% 11%;
-    --primary: 224 76% 53%;
+    --background: 96 6% 84%;
+    --foreground: 150 3% 12%;
+    --card: 80 13% 95%;
+    --card-foreground: 150 3% 12%;
+    --popover: 80 13% 95%;
+    --popover-foreground: 150 3% 12%;
+    --primary: 214 64% 34%;
     --primary-foreground: 0 0% 100%;
-    --primary-soft: 224 90% 95%;
-    --secondary: 220 13% 93%;
-    --secondary-foreground: 222 18% 11%;
-    --muted: 220 13% 93%;
-    --muted-foreground: 220 9% 42%;
-    --accent: 220 13% 93%;
-    --accent-foreground: 222 18% 11%;
-    --destructive: 0 70% 46%;
+    --primary-soft: 215 37% 90%;
+    --secondary: 90 7% 89%;
+    --secondary-foreground: 150 3% 12%;
+    --muted: 90 7% 89%;
+    --muted-foreground: 160 4% 32%;
+    --accent: 90 7% 89%;
+    --accent-foreground: 150 3% 12%;
+    --destructive: 3 71% 41%;
     --destructive-foreground: 0 0% 100%;
-    --destructive-soft: 0 85% 95%;
-    --border: 220 13% 89%;
-    --input: 220 13% 89%;
-    --ring: 224 76% 53%;
-    --radius: 0.75rem;
-    --ok: 142 64% 28%;
-    --ok-soft: 140 45% 92%;
-    --band: 140 38% 80%;
-    --warn: 32 90% 32%;
-    --warn-soft: 45 95% 92%;
-    --digit: 222 18% 11%;
-    --digit-foreground: 0 0% 100%;
-    --phase-1: 28 55% 36%;
-    --phase-2: 215 28% 22%;
-    --phase-3: 215 12% 58%;
+    --destructive-soft: 9 57% 91%;
+    --border: 110 4% 69%;
+    --input: 110 4% 69%;
+    --ring: 214 64% 34%;
+    --ok: 135 58% 29%;
+    --ok-soft: 110 31% 89%;
+    --band: 137 26% 47%;
+    --warn: 40 100% 24%;
+    --warn-soft: 48 81% 81%;
+    --digit: 150 3% 12%;
+    --digit-foreground: 80 13% 95%;
+    --phase-1: 25 52% 32%;
+    --phase-2: 150 2% 17%;
+    --phase-3: 210 4% 52%;
+    --plate: 150 3% 12%;
+    --plate-foreground: 80 13% 95%;
+    --radius: 0.25rem;
   }
 
   .dark:root {
-    --background: 225 14% 6%;
-    --foreground: 220 15% 94%;
-    --card: 222 13% 11%;
-    --card-foreground: 220 15% 94%;
-    --popover: 222 13% 11%;
-    --popover-foreground: 220 15% 94%;
-    --primary: 226 88% 70%;
-    --primary-foreground: 225 14% 8%;
-    --primary-soft: 226 45% 19%;
-    --secondary: 222 11% 17%;
-    --secondary-foreground: 220 15% 94%;
-    --muted: 222 11% 17%;
-    --muted-foreground: 220 8% 62%;
-    --accent: 222 11% 17%;
-    --accent-foreground: 220 15% 94%;
-    --destructive: 0 85% 68%;
-    --destructive-foreground: 225 14% 8%;
-    --destructive-soft: 0 45% 14%;
-    --border: 222 10% 19%;
-    --input: 222 10% 19%;
-    --ring: 226 88% 70%;
-    --ok: 142 60% 55%;
-    --ok-soft: 145 35% 12%;
-    --band: 145 38% 24%;
-    --warn: 38 95% 60%;
-    --warn-soft: 38 50% 12%;
-    --digit: 222 11% 17%;
-    --digit-foreground: 220 15% 94%;
-    --phase-1: 28 60% 62%;
-    --phase-2: 220 15% 92%;
-    --phase-3: 220 8% 55%;
+    --background: 200 8% 14%;
+    --foreground: 90 9% 91%;
+    --card: 200 9% 20%;
+    --card-foreground: 90 9% 91%;
+    --popover: 200 9% 20%;
+    --popover-foreground: 90 9% 91%;
+    --primary: 216 60% 74%;
+    --primary-foreground: 215 52% 12%;
+    --primary-soft: 214 34% 23%;
+    --secondary: 202 9% 25%;
+    --secondary-foreground: 90 9% 91%;
+    --muted: 202 9% 25%;
+    --muted-foreground: 160 4% 68%;
+    --accent: 202 9% 25%;
+    --accent-foreground: 90 9% 91%;
+    --destructive: 5 81% 73%;
+    --destructive-foreground: 6 58% 10%;
+    --destructive-soft: 6 36% 21%;
+    --border: 203 8% 32%;
+    --input: 203 8% 32%;
+    --ring: 216 60% 74%;
+    --ok: 132 47% 62%;
+    --ok-soft: 141 25% 18%;
+    --band: 132 28% 43%;
+    --warn: 45 84% 63%;
+    --warn-soft: 46 41% 17%;
+    --digit: 195 8% 9%;
+    --digit-foreground: 90 9% 91%;
+    --phase-1: 26 51% 57%;
+    --phase-2: 90 9% 91%;
+    --phase-3: 204 5% 63%;
+    --plate: 90 9% 91%;
+    --plate-foreground: 150 3% 12%;
   }
 }

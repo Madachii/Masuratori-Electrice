@@ -59,7 +59,7 @@ export function DashboardEditor({
     <View className="gap-8">
       <View className="gap-3">
         <View className="gap-0.5">
-          <Text className="font-display text-xl tracking-tight">Configurații gata făcute</Text>
+          <Text className="font-display text-xl">Configurații gata făcute</Text>
           <Text className="text-sm text-muted-foreground">
             Pornește de la una și schimb-o după nevoie. Poți anula orice modificare.
           </Text>
@@ -90,7 +90,7 @@ export function DashboardEditor({
 
       <View className="gap-3">
         <View className="flex-row items-baseline justify-between gap-4">
-          <Text className="font-display text-xl tracking-tight">Module</Text>
+          <Text className="font-display text-xl">Module</Text>
           <Text className="text-sm text-muted-foreground">
             {modules.length === 1 ? 'un modul' : `${modules.length} module`}
           </Text>
@@ -118,7 +118,7 @@ export function DashboardEditor({
           accessibilityRole="button"
           className="flex-row items-center justify-center gap-2 rounded-lg border border-dashed border-border py-5 active:bg-accent web:hover:bg-accent/50">
           <Icon as={PlusIcon} className="size-4" />
-          <Text className="font-medium">Adaugă modul</Text>
+          <Text className="font-sans-medium">Adaugă modul</Text>
         </Pressable>
       </View>
 

@@ -4,12 +4,17 @@ import { MeterProvider } from '@/hooks/meter-context';
 import { LABEL } from '@/lib/format';
 import type { MeasurementId } from '@/lib/measurements';
 import { NAV_THEME } from '@/lib/theme';
-import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
 import {
-  SpaceGrotesk_600SemiBold,
-  SpaceGrotesk_700Bold,
+  Barlow_400Regular,
+  Barlow_500Medium,
+  Barlow_600SemiBold,
   useFonts,
-} from '@expo-google-fonts/space-grotesk';
+} from '@expo-google-fonts/barlow';
+import {
+  BarlowCondensed_500Medium,
+  BarlowCondensed_600SemiBold,
+  BarlowCondensed_700Bold,
+} from '@expo-google-fonts/barlow-condensed';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import { PortalHost } from '@rn-primitives/portal';
 import { Stack, usePathname } from 'expo-router';
@@ -48,10 +53,12 @@ export default function RootLayout() {
   const { colorScheme } = useColorScheme();
   const pathname = usePathname();
   const [loaded, error] = useFonts({
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
-    JetBrainsMono_500Medium,
-    JetBrainsMono_700Bold,
+    Barlow_400Regular,
+    Barlow_500Medium,
+    Barlow_600SemiBold,
+    BarlowCondensed_500Medium,
+    BarlowCondensed_600SemiBold,
+    BarlowCondensed_700Bold,
   });
 
   React.useEffect(() => {

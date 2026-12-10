@@ -37,7 +37,7 @@ export function StatGrid({ stats, wide }: { stats: Stat[]; wide: boolean }) {
           {m && !m.valid ? (
             <ErrorTag m={m} />
           ) : hint ? (
-            <Text className={cn('text-sm font-semibold', TONE[hint.tone])}>{hint.text}</Text>
+            <Text className={cn('text-sm font-sans-semibold', TONE[hint.tone])}>{hint.text}</Text>
           ) : null}
         </Pressable>
       ))}

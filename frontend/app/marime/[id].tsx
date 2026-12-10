@@ -37,7 +37,7 @@ export default function MeasurementDetail() {
         accessibilityRole="link"
         className="-ml-1 flex-row items-center gap-1 self-start py-1">
         <Icon as={ChevronLeftIcon} className="size-6 text-primary" />
-        <Text className="text-lg font-semibold text-primary">Mărimi</Text>
+        <Text className="text-lg font-sans-semibold text-primary">Mărimi</Text>
       </Pressable>
       {def ? (
         <Detail def={def} />
@@ -59,11 +59,11 @@ function Detail({ def }: { def: MeasurementDef }) {
       <View className="gap-2">
         <View className="flex-row items-center gap-2">
           {phase ? <View className={cn('size-3.5 rounded-[3px]', PHASE_BG[phase])} /> : null}
-          <Text className="font-semibold text-muted-foreground">
+          <Text className="font-sans-semibold text-muted-foreground">
             {phase ? `Faza L${phase}` : group}
           </Text>
         </View>
-        <Text role="heading" aria-level={1} className="font-display-bold text-4xl tracking-tight">
+        <Text role="heading" aria-level={1} className="font-display-bold text-4xl">
           {LABEL[def.id]}
         </Text>
       </View>

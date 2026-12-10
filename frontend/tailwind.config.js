@@ -7,16 +7,20 @@ module.exports = {
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
+      // Barlow, a DIN-like engineering sans; its condensed cut sets the values, like a panel meter.
       fontFamily: {
-        display: ['SpaceGrotesk_600SemiBold'],
-        'display-bold': ['SpaceGrotesk_700Bold'],
-        mono: ['JetBrainsMono_500Medium'],
-        'mono-bold': ['JetBrainsMono_700Bold'],
+        sans: ['Barlow_400Regular'],
+        'sans-medium': ['Barlow_500Medium'],
+        'sans-semibold': ['Barlow_600SemiBold'],
+        display: ['BarlowCondensed_600SemiBold'],
+        'display-bold': ['BarlowCondensed_700Bold'],
+        mono: ['BarlowCondensed_500Medium'],
       },
       colors: {
         ok: { DEFAULT: 'hsl(var(--ok))', soft: 'hsl(var(--ok-soft))' },
         warn: { DEFAULT: 'hsl(var(--warn))', soft: 'hsl(var(--warn-soft))' },
         band: 'hsl(var(--band))',
+        plate: { DEFAULT: 'hsl(var(--plate))', foreground: 'hsl(var(--plate-foreground))' },
         digit: { DEFAULT: 'hsl(var(--digit))', foreground: 'hsl(var(--digit-foreground))' },
         phase: {
           1: 'hsl(var(--phase-1))',
