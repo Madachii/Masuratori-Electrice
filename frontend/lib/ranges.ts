@@ -1,3 +1,4 @@
+import { num } from '@/lib/format';
 import type { MeasurementId, Snapshot } from '@/lib/measurements';
 
 /** Where a value should sit, for the scales next to it. Values in display units. */
@@ -8,8 +9,12 @@ export type Band = {
   hi: number;
   nominal?: number;
   decimals: number;
-  /** Completes "În …" / "În afara …": "banda de ±10% față de 230 V (EN 50160)". */
+  /** Of the values, for reading the band out: "V", "Hz", or none. */
+  unit: string;
+  /** Completes "În …": "banda de ±10% față de 230 V (EN 50160)". */
   label: string;
+  /** Completes "În afara …", declined by hand: "benzii recomandate", not "benzii recomandată". */
+  outsideLabel: string;
 };
 
 const PHASE_V: Band = {
@@ -19,7 +24,9 @@ const PHASE_V: Band = {
   hi: 253,
   nominal: 230,
   decimals: 0,
+  unit: 'V',
   label: 'banda de ±10% față de 230 V (EN 50160)',
+  outsideLabel: 'benzii de ±10% față de 230 V (EN 50160)',
 };
 const LINE_V: Band = {
   min: 346,
@@ -28,7 +35,9 @@ const LINE_V: Band = {
   hi: 440,
   nominal: 400,
   decimals: 0,
+  unit: 'V',
   label: 'banda de ±10% față de 400 V',
+  outsideLabel: 'benzii de ±10% față de 400 V',
 };
 
 const BANDS: Partial<Record<MeasurementId, Band>> = {
@@ -45,12 +54,27 @@ const BANDS: Partial<Record<MeasurementId, Band>> = {
     hi: 50.1,
     nominal: 50,
     decimals: 1,
+    unit: 'Hz',
     label: 'banda de ±0,1 Hz față de 50 Hz',
+    outsideLabel: 'benzii de ±0,1 Hz față de 50 Hz',
   },
-  PF: { min: 0.8, max: 1, lo: 0.95, hi: 1, decimals: 2, label: 'banda recomandată, peste 0,95' },
+  PF: {
+    min: 0.8,
+    max: 1,
+    lo: 0.95,
+    hi: 1,
+    decimals: 2,
+    unit: '',
+    label: 'banda recomandată, peste 0,95',
+    outsideLabel: 'benzii recomandate, peste 0,95',
+  },
 };
 
 export const bandFor = (id: MeasurementId) => BANDS[id];
+
+/** The band as read out: "207–253 V", "0,95–1,00". */
+export const bandRange = (b: Band) =>
+  `${num(b.lo, b.decimals)}–${num(b.hi, b.decimals)}${b.unit ? ` ${b.unit}` : ''}`;
 
 export const inBand = (b: Band, v: number) => v >= b.lo && v <= b.hi;
 
@@ -58,9 +82,9 @@ export const inBand = (b: Band, v: number) => v >= b.lo && v <= b.hi;
 export const bandSide = (b: Band, v: number): 'peste' | 'sub' | null =>
   v > b.hi ? 'peste' : v < b.lo ? 'sub' : null;
 
-/** "În banda de ±10% …" or "În afara benzii de ±10% …": the label declined for each case. */
+/** "În banda de ±10% …" or "În afara benzii de ±10% …". */
 export const bandSentence = (b: Band, v: number) =>
-  inBand(b, v) ? `În ${b.label}` : `În afara ${b.label.replace(/^banda\b/, 'benzii')}`;
+  inBand(b, v) ? `În ${b.label}` : `În afara ${b.outsideLabel}`;
 
 /**
  * Valid values outside their acceptable band, e.g. a phase voltage above 253 V. The reading is

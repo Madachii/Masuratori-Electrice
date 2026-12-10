@@ -3,34 +3,36 @@ import { NoTrend, TrendChart } from '@/components/meter/trend-chart';
 import { Card } from '@/components/ui/card';
 import { PRESS_AREA } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
-import { num } from '@/lib/format';
+import { clock, num } from '@/lib/format';
 import type { History } from '@/hooks/use-meter';
 import type { Snapshot } from '@/lib/measurements';
 import { openMeasurement } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { Pressable, View } from 'react-native';
 
-/** "5 min" or "40 s": how far back a trend of `points` readings goes. */
-export function span(points: number, intervalMs: number) {
-  const seconds = Math.round((points * intervalMs) / 1000);
+/** "5 min" or "40 s": a stretch of time, such as how far back a trend goes. */
+export function span(ms: number) {
+  const seconds = Math.round(ms / 1000);
   return seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
 }
 
 export function PowerCard({
   snapshot,
   history,
-  intervalMs,
   live,
   className,
 }: {
   snapshot: Snapshot;
   history: History;
-  intervalMs: number;
   live: boolean;
   className?: string;
 }) {
   const p = snapshot.P_ACTIVE;
-  const kw = (history.P_ACTIVE ?? []).map((w) => w / 1000);
+  const points = history.P_ACTIVE ?? [];
+  const kw = points.map((p) => p.v / 1000);
+  const times = points.map((p) => p.at);
+  // How far back the trend goes: from the first reading on it to the latest.
+  const back = times.length > 1 ? span(times[times.length - 1] - times[0]) : '';
   return (
     <Card className={cn('gap-4 p-6', className)}>
       <Pressable
@@ -51,18 +53,17 @@ export function PowerCard({
         <View className="gap-2">
           <TrendChart
             data={kw}
+            times={times}
             decimals={1}
             unit="kW"
-            when={(i) =>
-              i === kw.length - 1 ? 'acum' : `acum ${span(kw.length - 1 - i, intervalMs)}`
-            }
-            summary={`Putere activă în ultimele ${span(kw.length, intervalMs)}: între ${num(
-              Math.min(...kw),
+            when={(i) => `citit la ${clock(times[i])}`}
+            summary={`Putere activă în ultimele ${back}: între ${num(Math.min(...kw), 1)} și ${num(
+              Math.max(...kw),
               1
-            )} și ${num(Math.max(...kw), 1)} kW, acum ${num(kw[kw.length - 1], 1)} kW`}
+            )} kW, acum ${num(kw[kw.length - 1], 1)} kW`}
           />
           <View className="flex-row justify-between">
-            <Text className="text-xs text-muted-foreground">−{span(kw.length, intervalMs)}</Text>
+            <Text className="text-xs text-muted-foreground">−{back}</Text>
             <Text className="text-xs text-muted-foreground">acum</Text>
           </View>
         </View>

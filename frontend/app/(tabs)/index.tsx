@@ -38,7 +38,6 @@ export default function Home() {
   const ctx: ModuleContext = {
     snapshot: readings.snapshot,
     history: readings.history,
-    intervalMs: POLL_MS,
     live,
     meter,
     wide,

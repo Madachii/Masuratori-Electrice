@@ -1,6 +1,6 @@
 import { Text } from '@/components/ui/text';
 import { num } from '@/lib/format';
-import { inBand, type Band } from '@/lib/ranges';
+import { bandRange, inBand, type Band } from '@/lib/ranges';
 import { cn } from '@/lib/utils';
 import { View } from 'react-native';
 
@@ -49,7 +49,7 @@ export function BandScale({
     // Read as one sentence instead of the bare tick numbers.
     <View
       role="img"
-      aria-label={`Interval normal ${lo}–${hi}${
+      aria-label={`Interval normal ${bandRange(band)}${
         value === null ? '' : ok ? ', valoarea e în interval' : ', valoarea e în afara intervalului'
       }`}
       className={cn('gap-1.5', className)}>

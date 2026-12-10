@@ -1,5 +1,5 @@
 import { num } from '@/lib/format';
-import { inBand, type Band } from '@/lib/ranges';
+import { bandRange, inBand, type Band } from '@/lib/ranges';
 import { THEME } from '@/lib/theme';
 import { useColorScheme } from 'nativewind';
 import { View } from 'react-native';
@@ -66,7 +66,7 @@ export function PanelMeter({
   return (
     <View
       role="img"
-      aria-label={`Interval normal ${lo}–${hi}${
+      aria-label={`Interval normal ${bandRange(band)}${
         value === null ? '' : ok ? ', valoarea e în interval' : ', valoarea e în afara intervalului'
       }`}
       style={{ width: '100%', maxWidth: 240, aspectRatio: W / H, alignSelf: 'center' }}>

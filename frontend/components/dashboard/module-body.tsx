@@ -18,7 +18,6 @@ import { View } from 'react-native';
 export type ModuleContext = {
   snapshot: Snapshot;
   history: History;
-  intervalMs: number;
   live: boolean;
   meter: Meter;
   wide: boolean;
@@ -50,15 +49,7 @@ export function ModuleBody({
       return <EnergyCounter snapshot={s} large={wide} className={className} />;
 
     case 'power':
-      return (
-        <PowerCard
-          snapshot={s}
-          history={ctx.history}
-          intervalMs={ctx.intervalMs}
-          live={ctx.live}
-          className={className}
-        />
-      );
+      return <PowerCard snapshot={s} history={ctx.history} live={ctx.live} className={className} />;
 
     case 'phases':
       return (

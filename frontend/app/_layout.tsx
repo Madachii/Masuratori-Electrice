@@ -42,10 +42,24 @@ const SCREEN_TITLES: Record<string, string> = {
   '/contoare': 'Contoare',
 };
 
+/** A path part as typed; a broken escape ("/marime/100%") is left as it is instead of throwing. */
+function decoded(part: string) {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
 /** The browser tab's title, which screen readers also announce: the screen, then the app. */
 function pageTitle(pathname: string) {
   const id = pathname.match(/^\/marime\/([^/]+)$/)?.[1];
-  const screen = id ? LABEL[decodeURIComponent(id) as MeasurementId] : SCREEN_TITLES[pathname];
+  const known = id ? decoded(id) : null;
+  const screen = known
+    ? Object.prototype.hasOwnProperty.call(LABEL, known)
+      ? LABEL[known as MeasurementId]
+      : undefined
+    : SCREEN_TITLES[pathname];
   return screen ? `${screen} · ${APP_TITLE}` : APP_TITLE;
 }
 
