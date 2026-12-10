@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useMeterContext } from '@/hooks/meter-context';
 import { useNow } from '@/hooks/use-meter';
+import { NO_READINGS } from '@/lib/api';
 import { ago } from '@/lib/format';
 import { LOCATION, type Meter } from '@/lib/meters';
 import { THEME } from '@/lib/theme';
@@ -121,7 +122,8 @@ const subtitle = (m: Meter) => {
 function ReadStatus({ meter }: { meter: Meter }) {
   const { readings, live } = useMeterContext();
   const now = useNow(1000);
-  const failed = !!readings.error;
+  const waiting = readings.error === NO_READINGS;
+  const failed = !!readings.error && !waiting;
   return (
     <View className="flex-row items-center gap-1.5">
       <View
@@ -136,9 +138,11 @@ function ReadStatus({ meter }: { meter: Meter }) {
         {/* Said in words too, not only by the dot's color. */}
         {failed
           ? ' · nu poate fi citit'
-          : !live && readings.updatedAt !== null
-            ? ' · fără citiri recente'
-            : ''}
+          : waiting
+            ? ' · încă fără citiri'
+            : !live && readings.updatedAt !== null
+              ? ' · fără citiri recente'
+              : ''}
       </Text>
     </View>
   );

@@ -48,8 +48,8 @@ export function ValidationBanner({
                 ? 'Mărimea citită este validă'
                 : `Toate cele ${total} ${de(total)}mărimi sunt valide`
               : errors.length === 1
-                ? 'O mărime a eșuat validarea'
-                : `${errors.length} ${de(errors.length)}mărimi au eșuat validarea`}
+                ? 'O mărime nu a trecut verificarea'
+                : `${errors.length} ${de(errors.length)}mărimi nu au trecut verificarea`}
           </Text>
           {ok ? null : (
             <Text className="text-sm text-muted-foreground">

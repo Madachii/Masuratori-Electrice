@@ -50,10 +50,10 @@ export const ERROR_LABEL: Record<ValidationError, string> = {
   not_finite: 'citire invalidă',
   wrong_unit: 'unitate greșită',
   out_of_range: 'în afara domeniului',
-  counter_decreased: 'contor descrescut',
-  implausible_jump: 'salt imposibil',
-  cross_check_failed: 'inconsistent',
-  stale: 'expirat',
+  counter_decreased: 'indexul a scăzut',
+  implausible_jump: 'creștere prea mare',
+  cross_check_failed: 'nu se potrivește',
+  stale: 'citire veche',
 };
 
 // Power arrives in W; show it with a k prefix once it gets large.

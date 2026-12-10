@@ -10,7 +10,7 @@ export default function NotFoundScreen() {
         <Text>Pagina nu există.</Text>
 
         <Link href="/">
-          <Text>Înapoi la pagina principală</Text>
+          <Text>Mergi la Acasă</Text>
         </Link>
       </View>
     </>

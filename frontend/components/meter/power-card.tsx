@@ -59,7 +59,7 @@ export function PowerCard({
           </View>
         </View>
       ) : (
-        <NoTrend text={live ? 'Se adună datele pentru grafic…' : 'Fără citiri recente'} />
+        <NoTrend text={live ? 'Graficul apare după câteva citiri' : 'Fără citiri recente'} />
       )}
 
       <View className="flex-row gap-8 border-t border-border pt-4">

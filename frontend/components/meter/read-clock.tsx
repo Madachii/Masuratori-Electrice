@@ -2,6 +2,7 @@ import { TABULAR } from '@/components/meter/reading';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { useNow } from '@/hooks/use-meter';
+import { NO_READINGS } from '@/lib/api';
 import { ago, clock, dateTime } from '@/lib/format';
 import { LIVE_WITHIN_MS, STALE_AFTER_MS } from '@/lib/measurements';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,15 @@ export function ReadClock({
   const now = useNow(250);
 
   if (updatedAt === null) {
+    // A new counter has not sent anything yet: nothing failed, so no "failed" title.
+    if (error === NO_READINGS)
+      return (
+        <Warning
+          icon={ClockIcon}
+          title="Încă nu există citiri"
+          body="Valorile apar după prima citire a contorului."
+        />
+      );
     return error ? (
       <Warning icon={WifiOffIcon} title="Datele nu au putut fi citite" body={error} />
     ) : (
