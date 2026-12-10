@@ -38,32 +38,53 @@ const EMPTY: MeterState = {
  * Polls `source` and validates every measurement. Starts over when `source` changes, so the
  * readings of one meter never carry over to another; with no source it waits, empty.
  * `maxPowerW` is the most the meter can carry; energy growing faster than that is flagged.
+ * A new `maxPowerW` applies from the next reading and does not start over.
  */
 export function useMeter(
   source: MeterSource | null,
   intervalMs: number,
   maxPowerW?: number
 ): MeterState {
-  const [state, setState] = React.useState<MeterState>(EMPTY);
+  // Tagged with the source it was read from, so a render after a switch never shows the
+  // previous meter's readings, not even for the one render before the effect runs.
+  const [state, setState] = React.useState<{ source: MeterSource | null; value: MeterState }>({
+    source: null,
+    value: EMPTY,
+  });
   // The previous reading of each measurement that made sense on its own; checks over time compare with it.
   const previous = React.useRef<Partial<Record<MeasurementId, PreviousReading>>>({});
   const lastReadAt = React.useRef<number | null>(null);
+  const maxPower = React.useRef(maxPowerW);
+  React.useEffect(() => {
+    maxPower.current = maxPowerW;
+  }, [maxPowerW]);
 
   React.useEffect(() => {
     let alive = true;
-    setState(EMPTY);
+    // A poll still waiting for its answer: the next one is skipped, so answers never cross.
+    let busy = false;
     previous.current = {};
     lastReadAt.current = null;
     if (!source) return;
 
+    // Updates the state of this source; what was left from another source counts as empty.
+    const update = (fn: (prev: MeterState) => MeterState) =>
+      setState((prev) => ({
+        source,
+        value: fn(prev.source === source ? prev.value : EMPTY),
+      }));
+
     const tick = async () => {
+      if (busy) return;
+      busy = true;
       try {
         const { frame, readAt, previous: before } = await source();
         if (!alive) return;
 
         // The backend repeats the latest reading until the reader sends a new one: nothing to redo.
-        if (readAt === lastReadAt.current) {
-          setState((prev) => ({ ...prev, polledAt: Date.now(), error: null }));
+        // An older reading than the last one (a late answer) is not applied either.
+        if (lastReadAt.current !== null && readAt <= lastReadAt.current) {
+          update((prev) => ({ ...prev, polledAt: Date.now(), error: null }));
           return;
         }
         // First reading since the app opened: what the meter read before comes from the source.
@@ -83,7 +104,7 @@ export function useMeter(
           const m = toMeasurement(def, item.raw, item.unit, {
             at: readAt,
             previous: previous.current[def.id],
-            maxPowerW,
+            maxPowerW: maxPower.current,
           });
           if (passedBasicChecks(m)) previous.current[def.id] = { raw: m.raw, at: readAt };
           next[def.id] = m;
@@ -92,7 +113,7 @@ export function useMeter(
           next[id] = { ...next[id]!, valid: false, value: null, error: 'cross_check_failed' };
         }
 
-        setState((prev) => ({
+        update((prev) => ({
           snapshot: next,
           history: extend(prev.history, next),
           updatedAt: readAt,
@@ -101,7 +122,9 @@ export function useMeter(
         }));
       } catch (e) {
         if (alive)
-          setState((prev) => ({ ...prev, error: e instanceof Error ? e.message : String(e) }));
+          update((prev) => ({ ...prev, error: e instanceof Error ? e.message : String(e) }));
+      } finally {
+        busy = false;
       }
     };
 
@@ -111,9 +134,9 @@ export function useMeter(
       alive = false;
       clearInterval(id);
     };
-  }, [source, intervalMs, maxPowerW]);
+  }, [source, intervalMs]);
 
-  return state;
+  return source && state.source === source ? state.value : EMPTY;
 }
 
 /** Adds each valid value to its trend line, keeping the last HISTORY_LENGTH. */

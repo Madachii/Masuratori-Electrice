@@ -66,7 +66,13 @@ function Detail({ def }: { def: MeasurementDef }) {
         <Text className="font-display-bold text-4xl tracking-tight">{LABEL[def.id]}</Text>
       </View>
 
-      {!m && !loading ? (
+      {!m && readings.error ? (
+        // No value because the counter could not be read (or has no reading yet), not because
+        // it does not send this measurement.
+        <Card className="p-6">
+          <Text className="text-muted-foreground">{readings.error}</Text>
+        </Card>
+      ) : !m && !loading ? (
         <Card className="p-6">
           <Text className="text-muted-foreground">Contorul nu trimite această mărime.</Text>
         </Card>
