@@ -58,7 +58,7 @@ export default function Home() {
               accessibilityRole="button"
               accessibilityLabel={`${meter.name}, schimbă contorul`}
               className="flex-row items-center gap-2 self-start">
-              <Text className="font-display-bold text-4xl tracking-tight">{meter.name}</Text>
+              <Text className="font-display-bold text-4xl">{meter.name}</Text>
               {meters.length > 1 ? (
                 <Icon as={ChevronDownIcon} className="mt-1 size-6 text-muted-foreground" />
               ) : null}
@@ -68,7 +68,7 @@ export default function Home() {
             <Button
               variant={editing ? 'default' : 'outline'}
               size={wide ? 'default' : 'icon'}
-              className={cn('rounded-full', wide && 'px-5')}
+              className={cn(wide && 'px-5')}
               onPress={() => setEditing((e) => !e)}
               accessibilityLabel={
                 editing ? 'Gata cu personalizarea' : 'Personalizează ecranul Acasă'
@@ -126,7 +126,7 @@ export default function Home() {
 
 function EmptyDashboard({ onEdit }: { onEdit: () => void }) {
   return (
-    <View className="items-center gap-4 rounded-3xl border border-dashed border-border px-6 py-16">
+    <View className="items-center gap-4 rounded-lg border border-dashed border-border px-6 py-16">
       <Icon as={LayoutDashboardIcon} className="size-8 text-muted-foreground" />
       <View className="items-center gap-1">
         <Text className="font-display text-lg">Dashboard-ul e gol</Text>
@@ -134,7 +134,7 @@ function EmptyDashboard({ onEdit }: { onEdit: () => void }) {
           Adaugă modulele pe care vrei să le urmărești.
         </Text>
       </View>
-      <Button onPress={onEdit} className="rounded-full">
+      <Button onPress={onEdit}>
         <Icon as={SlidersHorizontalIcon} className="size-4 text-primary-foreground" />
         <Text>Personalizează</Text>
       </Button>

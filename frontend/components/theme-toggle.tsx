@@ -17,7 +17,7 @@ export function ThemeToggle() {
       onPressIn={toggleColorScheme}
       size="icon"
       variant="outline"
-      className="rounded-full bg-card dark:bg-card"
+      className="bg-card dark:bg-card"
       accessibilityLabel={colorScheme === 'dark' ? 'Temă luminoasă' : 'Temă întunecată'}>
       <Icon as={THEME_ICONS[colorScheme ?? 'light']} className="size-5" />
     </Button>

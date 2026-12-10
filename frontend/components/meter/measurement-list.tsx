@@ -1,4 +1,4 @@
-import { ErrorTag, Reading } from '@/components/meter/reading';
+import { ErrorTag, Reading, SectionHeading } from '@/components/meter/reading';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -66,7 +66,7 @@ export function MeasurementList({
             <View key={c} className={cn('gap-6', wide && 'flex-1')}>
               {column.map((g) => (
                 <View key={g.title} className="gap-3">
-                  <Text className="font-display-bold text-xl tracking-tight">{g.title}</Text>
+                  <SectionHeading title={g.title} />
                   <Card className="gap-0 overflow-hidden p-0">
                     {g.ids.map((id, i) => (
                       <Row key={id} id={id} snapshot={snapshot} first={i === 0} />
@@ -116,7 +116,7 @@ export function Segmented<T extends string>({
   size?: 'default' | 'sm';
 }) {
   return (
-    <View className="flex-row rounded-2xl bg-muted p-1" role="tablist">
+    <View className="flex-row rounded-lg bg-muted p-1" role="tablist">
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -126,13 +126,13 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={selected}
             className={cn(
-              'flex-1 items-center rounded-xl shadow-sm shadow-transparent',
+              'flex-1 items-center rounded-[2px] border border-transparent',
               size === 'sm' ? 'py-1.5' : 'py-2.5',
-              selected && 'bg-card shadow-black/10'
+              selected && 'border-border bg-card'
             )}>
             <Text
               className={cn(
-                'font-semibold',
+                'font-sans-semibold',
                 size === 'sm' && 'text-sm',
                 selected ? 'text-foreground' : 'text-muted-foreground'
               )}>

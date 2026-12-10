@@ -37,7 +37,7 @@ export function UndoToast({
         role="status">
         <Text className="flex-1 text-sm text-background">{undo.message}</Text>
         <Button size="sm" variant="ghost" onPress={onUndo}>
-          <Text className="font-semibold text-background">Anulează</Text>
+          <Text className="font-sans-semibold text-background">Anulează</Text>
         </Button>
       </View>
     </View>

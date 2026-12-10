@@ -54,9 +54,9 @@ export function BandScale({
       }`}
       className={cn('gap-1.5', className)}>
       <View className="h-5 justify-center">
-        <View className="h-2 rounded-full bg-muted" />
+        <View className="h-2 bg-muted" />
         <View
-          className="absolute h-2 rounded-full bg-band"
+          className="absolute h-2 bg-band"
           style={{
             left: `${pct(lo, min, max)}%`,
             width: `${pct(hi, min, max) - pct(lo, min, max)}%`,
@@ -65,7 +65,7 @@ export function BandScale({
         {value !== null ? (
           <View
             className={cn(
-              'absolute -ml-[2px] h-5 w-1 rounded-full',
+              'absolute -ml-[1.5px] h-5 w-[3px]',
               ok ? 'bg-foreground' : 'bg-destructive'
             )}
             style={{ left: `${pct(value, min, max)}%` }}
@@ -113,10 +113,10 @@ export function LoadBar({
   return (
     <View className={cn('gap-1.5', className)}>
       <View className="h-5 justify-center">
-        <View className="h-2 overflow-hidden rounded-full bg-muted">
+        <View className="h-2 overflow-hidden bg-muted">
           {value !== null ? (
             <View
-              className={cn('h-2 rounded-full', phase ? PHASE_BG[phase] : 'bg-primary')}
+              className={cn('h-2', phase ? PHASE_BG[phase] : 'bg-primary')}
               style={{ width: `${pct(value, 0, rated)}%` }}
             />
           ) : null}

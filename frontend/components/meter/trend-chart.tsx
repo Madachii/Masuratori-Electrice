@@ -140,7 +140,7 @@ export function NoTrend({ height = 80, text }: { height?: number; text: string }
   return (
     <View
       style={{ height }}
-      className="items-center justify-center rounded-2xl border border-dashed border-border px-4">
+      className="items-center justify-center rounded-lg border border-dashed border-border px-4">
       <Text className="text-center text-sm text-muted-foreground">{text}</Text>
     </View>
   );
