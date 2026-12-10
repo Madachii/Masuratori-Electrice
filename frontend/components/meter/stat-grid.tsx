@@ -1,5 +1,6 @@
 import { ErrorTag, Reading } from '@/components/meter/reading';
 import { Card } from '@/components/ui/card';
+import { PRESS } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import type { Hint } from '@/lib/hints';
 import type { Measurement, MeasurementId } from '@/lib/measurements';
@@ -28,7 +29,8 @@ export function StatGrid({ stats, wide }: { stats: Stat[]; wide: boolean }) {
           accessibilityRole="button"
           style={{ width: `${100 / columns}%` }}
           className={cn(
-            'min-h-[104px] gap-1 p-5 active:bg-muted web:hover:bg-muted/50',
+            'min-h-tile gap-1 p-5',
+            PRESS,
             i % columns > 0 && 'border-l border-border',
             Math.floor(i / columns) < rows - 1 && 'border-b border-border'
           )}>

@@ -1,5 +1,6 @@
 import { ErrorTag, Reading } from '@/components/meter/reading';
 import { Card } from '@/components/ui/card';
+import { PRESS_AREA } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import type { Snapshot } from '@/lib/measurements';
 import { openMeasurement } from '@/lib/navigation';
@@ -46,10 +47,10 @@ export function EnergyCounter({
       <Pressable
         onPress={() => openMeasurement('E_ACTIVE_COMB')}
         accessibilityRole="button"
-        className="gap-5">
+        className={cn('gap-5', PRESS_AREA)}>
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1 gap-1">
-            <Text className="font-display text-xl">Energie activă combinată</Text>
+            <Text variant="cardTitle">Energie activă combinată</Text>
             <Text className="text-sm text-muted-foreground">Import + export</Text>
           </View>
           <ErrorTag m={m} />

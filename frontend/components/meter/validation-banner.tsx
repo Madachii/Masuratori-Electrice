@@ -1,5 +1,6 @@
 import { ErrorTag } from '@/components/meter/reading';
 import { Icon } from '@/components/ui/icon';
+import { PRESS_FILLED } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { LABEL, de, display, rawText } from '@/lib/format';
 import type { MeasurementId, Snapshot } from '@/lib/measurements';
@@ -52,6 +53,7 @@ export function ValidationBanner({
       accessibilityRole="button"
       className={cn(
         'gap-4 rounded-lg border p-4',
+        PRESS_FILLED,
         failed ? 'border-destructive/30 bg-destructive-soft' : 'border-warn/30 bg-warn-soft'
       )}>
       <View className="flex-row items-center gap-3">
@@ -80,7 +82,7 @@ export function ValidationBanner({
       {failed || outside.length > 1 ? (
         <View className="gap-3">
           {listed.slice(0, 3).map((id) => (
-            <View key={id} className="flex-row items-center gap-3 rounded-[2px] bg-card px-4 py-3">
+            <View key={id} className="flex-row items-center gap-3 rounded-md bg-card px-4 py-3">
               {failed ? (
                 <>
                   <View className="flex-1 gap-0.5">

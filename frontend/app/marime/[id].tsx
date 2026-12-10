@@ -68,12 +68,12 @@ function Detail({ def }: { def: MeasurementDef }) {
     <>
       <View className="gap-2">
         <View className="flex-row items-center gap-2">
-          {phase ? <View className={cn('size-3.5 rounded-[3px]', PHASE_BG[phase])} /> : null}
+          {phase ? <View className={cn('size-3.5 rounded-md', PHASE_BG[phase])} /> : null}
           <Text className="font-sans-semibold text-muted-foreground">
             {phase ? `Faza L${phase}` : group}
           </Text>
         </View>
-        <Text role="heading" aria-level={1} className="font-display-bold text-4xl">
+        <Text role="heading" aria-level={1} variant="title">
           {LABEL[def.id]}
         </Text>
       </View>
@@ -230,7 +230,7 @@ function TrendCard({ def }: { def: MeasurementDef }) {
   return (
     <Card className="gap-4 p-6">
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="font-display text-xl">Evoluție</Text>
+        <Text variant="cardTitle">Evoluție</Text>
         {backend ? (
           data.length > 0 ? (
             <Text className="text-muted-foreground">
@@ -408,7 +408,7 @@ function Checks({ def, m }: { def: MeasurementDef; m: Measurement }) {
             <View
               key={c.error}
               className={cn(
-                'min-h-[64px] flex-row items-center gap-4 px-5 py-3',
+                'min-h-row flex-row items-center gap-4 px-5 py-3',
                 i > 0 && 'border-t border-border'
               )}>
               <View

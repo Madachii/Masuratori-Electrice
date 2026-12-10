@@ -1,6 +1,7 @@
 import { ErrorTag, Reading } from '@/components/meter/reading';
 import { NoTrend, TrendChart } from '@/components/meter/trend-chart';
 import { Card } from '@/components/ui/card';
+import { PRESS_AREA } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { num } from '@/lib/format';
 import type { History } from '@/hooks/use-meter';
@@ -35,9 +36,11 @@ export function PowerCard({
       <Pressable
         onPress={() => openMeasurement('P_ACTIVE')}
         accessibilityRole="button"
-        className="gap-3">
+        className={cn('gap-3', PRESS_AREA)}>
         <View className="flex-row items-start justify-between gap-3">
-          <Text className="flex-1 font-display text-xl">Putere activă</Text>
+          <Text variant="cardTitle" className="flex-1">
+            Putere activă
+          </Text>
           {/* Whether readings are live is said once, by the lamp in the header. */}
           <ErrorTag m={p} />
         </View>
