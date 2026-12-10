@@ -1,6 +1,6 @@
 import { MeasurementPicker } from '@/components/dashboard/measurement-picker';
 import { ModulePicker } from '@/components/dashboard/module-picker';
-import { Reading } from '@/components/meter/reading';
+import { Reading, SectionHeading } from '@/components/meter/reading';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { NativeOnlyAnimatedView } from '@/components/ui/native-only-animated-view';
@@ -58,14 +58,15 @@ export function DashboardEditor({
   return (
     <View className="gap-8">
       <View className="gap-3">
-        <View className="gap-0.5">
-          <Text className="font-display text-xl">Configurații gata făcute</Text>
+        <View className="gap-1.5">
+          <SectionHeading title="Configurații gata făcute" />
           <Text className="text-sm text-muted-foreground">
             Pornește de la una și schimb-o după nevoie. Poți anula orice modificare.
           </Text>
         </View>
-        <View className="flex-row flex-wrap gap-3">
-          {PRESETS.map((p) => {
+        {/* One list, like the counters: a choice among rows, not a wall of cards. */}
+        <View className="overflow-hidden rounded-lg border border-border bg-card">
+          {PRESETS.map((p, i) => {
             const active = l.layout.preset === p.id;
             return (
               <Pressable
@@ -74,14 +75,17 @@ export function DashboardEditor({
                 accessibilityRole="radio"
                 aria-checked={active}
                 className={cn(
-                  'min-w-[220px] flex-1 gap-1 rounded-lg border p-4 active:bg-accent web:hover:bg-accent/50',
-                  active ? 'border-primary bg-primary-soft' : 'border-border bg-card'
+                  'flex-row items-center gap-3 px-4 py-3 active:bg-accent web:hover:bg-accent/50',
+                  i > 0 && 'border-t border-border',
+                  active && 'bg-primary-soft'
                 )}>
-                <View className="flex-row items-center justify-between gap-2">
-                  <Text className="font-display text-base">{p.title}</Text>
-                  {active ? <Icon as={CheckIcon} className="size-4 text-primary" /> : null}
+                <View className="flex-1 gap-0.5">
+                  <Text className={cn('font-display text-base', active && 'text-primary')}>
+                    {p.title}
+                  </Text>
+                  <Text className="text-xs text-muted-foreground">{p.description}</Text>
                 </View>
-                <Text className="text-xs text-muted-foreground">{p.description}</Text>
+                {active ? <Icon as={CheckIcon} className="size-5 text-primary" /> : null}
               </Pressable>
             );
           })}
@@ -89,12 +93,10 @@ export function DashboardEditor({
       </View>
 
       <View className="gap-3">
-        <View className="flex-row items-baseline justify-between gap-4">
-          <Text className="font-display text-xl">Module</Text>
-          <Text className="text-sm text-muted-foreground">
-            {modules.length === 1 ? 'un modul' : `${modules.length} module`}
-          </Text>
-        </View>
+        <SectionHeading
+          title="Module"
+          note={modules.length === 1 ? 'un modul' : `${modules.length} module`}
+        />
 
         {modules.map((m, i) => (
           <NativeOnlyAnimatedView
@@ -185,7 +187,7 @@ function ModuleCard({
 }) {
   const title = moduleTitle(m);
   return (
-    <View className="gap-3 rounded-lg border border-border bg-card p-4">
+    <View className="gap-2 rounded-lg border border-border bg-card px-4 py-3">
       <View className="flex-row items-center gap-2">
         {m.type === 'stats' ? (
           <TextInput

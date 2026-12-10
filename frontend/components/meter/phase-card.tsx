@@ -1,10 +1,10 @@
 import { PanelMeter } from '@/components/meter/panel-meter';
-import { ErrorTag, Reading } from '@/components/meter/reading';
+import { ErrorTag, Pill, Reading } from '@/components/meter/reading';
 import { LoadBar, PHASE_BG } from '@/components/meter/scales';
 import { Text } from '@/components/ui/text';
 import { openMeasurement } from '@/lib/navigation';
 import type { Measurement, Snapshot } from '@/lib/measurements';
-import { bandFor } from '@/lib/ranges';
+import { bandFor, bandSide } from '@/lib/ranges';
 import { cn } from '@/lib/utils';
 import { Pressable, View } from 'react-native';
 
@@ -18,10 +18,14 @@ const PHASES = [
 
 const valueOf = (m?: Measurement) => (m?.valid && m.value !== null ? m.value : null);
 
+const lineLabel = (phase: number) => `L${phase}–L${(phase % 3) + 1}`;
+
 /**
  * The three phases as a row of panel meters, side by side on every screen as on a switchboard
  * door. Each is topped by its conductor's colour and shows the phase voltage on the dial, then
- * the current against the rated current and the line voltage to the next phase.
+ * the current against the rated current. A voltage outside its band turns red and says on which
+ * side it is, so it does not rest on the needle's colour alone.
+ * On phones the line voltages leave the meters for one row under them, to keep the meters short.
  */
 export function PhasesCard({
   snapshot: s,
@@ -34,55 +38,78 @@ export function PhasesCard({
   wide: boolean;
   className?: string;
 }) {
-  return (
-    <View className={cn('flex-row', wide ? 'gap-4' : 'gap-2', className)}>
-      {PHASES.map((p) => (
-        <View
-          key={p.phase}
-          className="flex-1 overflow-hidden rounded-lg border border-border bg-card">
-          <View className={cn('h-1.5', PHASE_BG[p.phase as Phase])} />
-          <View className={cn(wide ? 'gap-4 p-5' : 'gap-3 px-2.5 pb-3 pt-2')}>
-            <Pressable
-              onPress={() => openMeasurement(p.voltage)}
-              accessibilityRole="button"
-              className="gap-1">
-              <Text className={cn('font-display-bold', wide ? 'text-2xl' : 'text-lg')}>
-                L{p.phase}
-              </Text>
-              <PanelMeter
-                band={bandFor(p.voltage)!}
-                value={valueOf(s[p.voltage])}
-                compact={!wide}
-              />
-              <Reading m={s[p.voltage]} size={wide ? 'xl' : 'lg'} />
-              <ErrorTag m={s[p.voltage]} />
-            </Pressable>
+  const meters = (
+    <View className={cn('flex-row', wide ? 'gap-4' : 'gap-2')}>
+      {PHASES.map((p) => {
+        const band = bandFor(p.voltage)!;
+        const voltage = valueOf(s[p.voltage]);
+        const side = voltage === null ? null : bandSide(band, voltage);
+        return (
+          <View
+            key={p.phase}
+            className="flex-1 overflow-hidden rounded-lg border border-border bg-card">
+            <View className={cn('h-1.5', PHASE_BG[p.phase as Phase])} />
+            <View className={cn(wide ? 'gap-4 p-5' : 'gap-3 px-2.5 pb-3 pt-2')}>
+              <Pressable
+                onPress={() => openMeasurement(p.voltage)}
+                accessibilityRole="button"
+                className="gap-1">
+                <Text className={cn('font-display-bold', wide ? 'text-2xl' : 'text-lg')}>
+                  L{p.phase}
+                </Text>
+                <PanelMeter band={band} value={voltage} compact={!wide} />
+                <Reading m={s[p.voltage]} size={wide ? 'xl' : 'lg'} alarm={!!side} />
+                {side ? <Pill tone="bad">{`${side} bandă`}</Pill> : null}
+                <ErrorTag m={s[p.voltage]} />
+              </Pressable>
 
-            <Pressable
-              onPress={() => openMeasurement(p.current)}
-              accessibilityRole="button"
-              className="gap-1 border-t border-border pt-3">
-              <Reading m={s[p.current]} size={wide ? 'lg' : 'md'} />
-              <ErrorTag m={s[p.current]} />
-              <LoadBar
-                value={valueOf(s[p.current])}
-                rated={ratedCurrent}
-                phase={p.phase as Phase}
-              />
-            </Pressable>
+              <Pressable
+                onPress={() => openMeasurement(p.current)}
+                accessibilityRole="button"
+                className="gap-1 border-t border-border pt-3">
+                <Reading m={s[p.current]} size={wide ? 'lg' : 'md'} />
+                <ErrorTag m={s[p.current]} />
+                <LoadBar
+                  value={valueOf(s[p.current])}
+                  rated={ratedCurrent}
+                  phase={p.phase as Phase}
+                  bare={!wide}
+                />
+              </Pressable>
 
-            <Pressable
-              onPress={() => openMeasurement(p.line)}
-              accessibilityRole="button"
-              className={cn('gap-0.5', wide && 'flex-row items-baseline gap-2')}>
-              <Text className="text-sm text-muted-foreground">
-                L{p.phase}–L{(p.phase % 3) + 1}
-              </Text>
-              <Reading m={s[p.line]} size="sm" />
-            </Pressable>
+              {wide ? (
+                <Pressable
+                  onPress={() => openMeasurement(p.line)}
+                  accessibilityRole="button"
+                  className="flex-row items-baseline gap-2">
+                  <Text className="text-sm text-muted-foreground">{lineLabel(p.phase)}</Text>
+                  <Reading m={s[p.line]} size="sm" />
+                </Pressable>
+              ) : null}
+            </View>
           </View>
-        </View>
-      ))}
+        );
+      })}
+    </View>
+  );
+
+  if (wide) return <View className={className}>{meters}</View>;
+
+  return (
+    <View className={cn('gap-2', className)}>
+      {meters}
+      <View className="flex-row overflow-hidden rounded-lg border border-border bg-card">
+        {PHASES.map((p, i) => (
+          <Pressable
+            key={p.line}
+            onPress={() => openMeasurement(p.line)}
+            accessibilityRole="button"
+            className={cn('flex-1 gap-0.5 px-2.5 py-2', i > 0 && 'border-l border-border')}>
+            <Text className="text-xs text-muted-foreground">{lineLabel(p.phase)}</Text>
+            <Reading m={s[p.line]} size="sm" />
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }

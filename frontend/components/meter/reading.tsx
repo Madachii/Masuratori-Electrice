@@ -37,14 +37,19 @@ const SKELETON_SIZE: Record<Size, string> = {
 /** True until the first reading arrives; values then show a pulsing placeholder instead of a dash. */
 export const LoadingContext = React.createContext(false);
 
-/** A value with its unit; shows a dash when the measurement failed validation. */
+/**
+ * A value with its unit; shows a dash when the measurement failed validation.
+ * `alarm` sets a valid value in red, for one outside its acceptable band.
+ */
 export function Reading({
   m,
   size = 'md',
+  alarm,
   className,
 }: {
   m?: Measurement;
   size?: Size;
+  alarm?: boolean;
   className?: string;
 }) {
   const loading = React.useContext(LoadingContext);
@@ -57,7 +62,7 @@ export function Reading({
         className={cn(
           'font-display-bold',
           VALUE_SIZE[size],
-          invalid && 'text-muted-foreground'
+          invalid ? 'text-muted-foreground' : alarm && 'text-destructive'
         )}
         style={TABULAR}>
         {value}
@@ -98,12 +103,14 @@ const PILL_TONE = {
   neutral: 'bg-muted',
   primary: 'bg-primary-soft',
   ok: 'bg-ok-soft',
+  warn: 'bg-warn-soft',
   bad: 'bg-destructive-soft',
 } as const;
 const PILL_TEXT = {
   neutral: 'text-muted-foreground',
   primary: 'text-primary',
   ok: 'text-ok',
+  warn: 'text-warn',
   bad: 'text-destructive',
 } as const;
 

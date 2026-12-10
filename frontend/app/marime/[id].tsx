@@ -19,7 +19,7 @@ import {
   type MeasurementId,
   type ValidationError,
 } from '@/lib/measurements';
-import { PHASE_CURRENTS, bandFor, inBand, phaseOf } from '@/lib/ranges';
+import { PHASE_CURRENTS, bandFor, bandSentence, inBand, phaseOf } from '@/lib/ranges';
 import { cn } from '@/lib/utils';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CheckIcon, ChevronLeftIcon, MinusIcon, XIcon } from 'lucide-react-native';
@@ -100,8 +100,10 @@ function ValueCard({
 }) {
   const band = bandFor(def.id);
   const value = m?.valid ? m.value : null;
+  // A correct reading can still be outside the band: said apart from "Valid", never instead.
+  const outside = !!band && value !== null && !inBand(band, value);
   const note = [
-    band && value !== null ? `${inBand(band, value) ? 'În' : 'În afara'} ${band.label}` : null,
+    band && value !== null ? bandSentence(band, value) : null,
     m ? `citit la ${clock(m.timestamp)}` : null,
   ]
     .filter(Boolean)
@@ -110,15 +112,18 @@ function ValueCard({
   return (
     <Card className="gap-5 p-6">
       <View className="flex-row items-start justify-between gap-3">
-        <Reading m={m} size="2xl" className="flex-1" />
+        <Reading m={m} size="2xl" alarm={outside} className="flex-1" />
         {m ? (
-          m.valid ? (
-            <Pill tone="ok" icon={<Icon as={CheckIcon} className="size-4 text-ok" />}>
-              Valid
-            </Pill>
-          ) : (
-            <Pill tone="bad">{ERROR_LABEL[m.error!]}</Pill>
-          )
+          <View className="items-end gap-2">
+            {m.valid ? (
+              <Pill tone="ok" icon={<Icon as={CheckIcon} className="size-4 text-ok" />}>
+                Valid
+              </Pill>
+            ) : (
+              <Pill tone="bad">{ERROR_LABEL[m.error!]}</Pill>
+            )}
+            {outside ? <Pill tone="bad">În afara benzii</Pill> : null}
+          </View>
         ) : null}
       </View>
       {m && !m.valid ? <Text className="text-muted-foreground">raw {rawText(m)}</Text> : null}

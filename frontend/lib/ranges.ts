@@ -1,4 +1,4 @@
-import type { MeasurementId } from '@/lib/measurements';
+import type { MeasurementId, Snapshot } from '@/lib/measurements';
 
 /** Where a value should sit, for the scales next to it. Values in display units. */
 export type Band = {
@@ -53,6 +53,26 @@ const BANDS: Partial<Record<MeasurementId, Band>> = {
 export const bandFor = (id: MeasurementId) => BANDS[id];
 
 export const inBand = (b: Band, v: number) => v >= b.lo && v <= b.hi;
+
+/** Which side of its band a value is on: "peste" or "sub", null when inside. */
+export const bandSide = (b: Band, v: number): 'peste' | 'sub' | null =>
+  v > b.hi ? 'peste' : v < b.lo ? 'sub' : null;
+
+/** "În banda de ±10% …" or "În afara benzii de ±10% …": the label declined for each case. */
+export const bandSentence = (b: Band, v: number) =>
+  inBand(b, v) ? `În ${b.label}` : `În afara ${b.label.replace(/^banda\b/, 'benzii')}`;
+
+/**
+ * Valid values outside their acceptable band, e.g. a phase voltage above 253 V. The reading is
+ * fine; what it says about the installation is not.
+ */
+export function outsideBand(s: Snapshot): MeasurementId[] {
+  return (Object.keys(s) as MeasurementId[]).filter((id) => {
+    const m = s[id];
+    const b = BANDS[id];
+    return !!b && !!m?.valid && m.value !== null && !inBand(b, m.value);
+  });
+}
 
 /** Phase currents are drawn against the meter's rated current. */
 export const PHASE_CURRENTS: MeasurementId[] = ['I_L1', 'I_L2', 'I_L3'];

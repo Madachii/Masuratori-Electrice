@@ -104,7 +104,7 @@ export const PRESETS: {
   {
     id: 'general',
     title: 'Prezentare generală',
-    description: 'Energie, putere, faze și starea rețelei',
+    description: 'Faze, energie, putere și starea rețelei',
     // The phases first: they answer "is the installation all right?" at a glance.
     modules: [
       fixed('phases'),

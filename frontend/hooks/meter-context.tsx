@@ -3,6 +3,7 @@ import { useMeter, type MeterState } from '@/hooks/use-meter';
 import { createApiSource, fetchMeters } from '@/lib/api';
 import { LIVE_WITHIN_MS, type MeasurementId } from '@/lib/measurements';
 import { DEFAULT_RATED_CURRENT, maxPowerW, type Meter } from '@/lib/meters';
+import { outsideBand } from '@/lib/ranges';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as React from 'react';
 
@@ -31,6 +32,8 @@ type MeterContextValue = {
   available: Set<MeasurementId> | null;
   /** Measurements in the last reading that failed validation. */
   errors: MeasurementId[];
+  /** Valid measurements of the last reading outside their acceptable band. */
+  outside: MeasurementId[];
 };
 
 const MeterContext = React.createContext<MeterContextValue | null>(null);
@@ -150,7 +153,9 @@ export function MeterProvider({ children }: { children: React.ReactNode }) {
 
   const setMeter = React.useCallback((m: Meter) => saveId(m.id), [saveId]);
 
-  const value = { meter, meters, setMeter, readings, loading, live, available, errors };
+  const outside = React.useMemo(() => outsideBand(readings.snapshot), [readings.snapshot]);
+
+  const value = { meter, meters, setMeter, readings, loading, live, available, errors, outside };
   return (
     <MeterContext.Provider value={value}>
       <LoadingContext.Provider value={loading}>{children}</LoadingContext.Provider>
