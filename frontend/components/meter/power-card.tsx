@@ -2,6 +2,7 @@ import { ErrorTag, Reading } from '@/components/meter/reading';
 import { NoTrend, TrendChart } from '@/components/meter/trend-chart';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
+import { num } from '@/lib/format';
 import type { History } from '@/hooks/use-meter';
 import type { Snapshot } from '@/lib/measurements';
 import { openMeasurement } from '@/lib/navigation';
@@ -45,7 +46,18 @@ export function PowerCard({
 
       {live && kw.length > 1 ? (
         <View className="gap-2">
-          <TrendChart data={kw} />
+          <TrendChart
+            data={kw}
+            decimals={1}
+            unit="kW"
+            when={(i) =>
+              i === kw.length - 1 ? 'acum' : `acum ${span(kw.length - 1 - i, intervalMs)}`
+            }
+            summary={`Putere activă în ultimele ${span(kw.length, intervalMs)}: între ${num(
+              Math.min(...kw),
+              1
+            )} și ${num(Math.max(...kw), 1)} kW, acum ${num(kw[kw.length - 1], 1)} kW`}
+          />
           <View className="flex-row justify-between">
             <Text className="text-xs text-muted-foreground">−{span(kw.length, intervalMs)}</Text>
             <Text className="text-xs text-muted-foreground">acum</Text>
