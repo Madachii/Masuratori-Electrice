@@ -129,7 +129,7 @@ export function DashboardEditor({
         subtitle={
           picker?.kind === 'replace-module'
             ? `Noul modul ia locul lui „${moduleTitle(picker.module)}”`
-            : 'Apare la sfârșitul dashboard-ului; îl poți muta apoi'
+            : 'Apare la sfârșitul ecranului Acasă; îl poți muta apoi'
         }
         present={present}
         available={available}

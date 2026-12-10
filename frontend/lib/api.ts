@@ -57,11 +57,26 @@ const ID_TO_NAME = Object.fromEntries(
 /** Whether the backend keeps a history of this measurement. */
 export const hasSeries = (id: MeasurementId) => id in ID_TO_NAME;
 
-const NO_URL = 'Adresa backendului nu este setată (EXPO_PUBLIC_API_URL în .env.local)';
+const NO_URL =
+  'Adresa serverului nu e setată. Adaug-o în .env.local (EXPO_PUBLIC_API_URL) și repornește aplicația.';
+
+/** A counter the backend knows but that has sent nothing yet: not a failure, shown as such. */
+export const NO_READINGS = 'Încă nu există citiri. Valorile apar după prima citire a contorului.';
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Backendul a răspuns cu ${response.status}`);
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch {
+    // The browser's own message ("Failed to fetch") says nothing to the person using the app.
+    throw new Error(
+      'Nu se poate conecta la server. Verifică dacă serverul e pornit și dacă dispozitivul e în aceeași rețea.'
+    );
+  }
+  if (!response.ok)
+    throw new Error(
+      `Serverul a întâmpinat o eroare (${response.status}). Încearcă din nou în câteva minute.`
+    );
   return response.json();
 }
 
@@ -125,9 +140,11 @@ export function createApiSource(counter: string, baseUrl = API_URL): MeterSource
 
     // A backend that ignores `counter` would hand over every counter's readings mixed together.
     if (readings.some((r) => r.counter !== counter))
-      throw new Error('Backendul nu separă citirile pe contoare; actualizează-l');
+      throw new Error(
+        'Serverul are o versiune veche, care nu separă citirile pe contoare. Actualizează serverul.'
+      );
     const [latest, before] = readings;
-    if (!latest) throw new Error('Contorul nu are încă nicio citire');
+    if (!latest) throw new Error(NO_READINGS);
     return { ...toFrame(latest), previous: before ? toFrame(before) : undefined };
   };
 }

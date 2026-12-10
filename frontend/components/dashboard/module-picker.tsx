@@ -65,7 +65,7 @@ export function ModulePicker({
               title={t.title}
               description={ids.map((id) => LABEL[id]).join(' · ')}
               disabled={ids.length === 0}
-              note={ids.length === 0 ? 'Contorul nu transmite aceste mărimi' : undefined}
+              note={ids.length === 0 ? 'Contorul nu trimite aceste mărimi' : undefined}
               right={plus}
               onPress={() => pick({ key: newKey('stats'), type: 'stats', title: t.title, ids })}
             />

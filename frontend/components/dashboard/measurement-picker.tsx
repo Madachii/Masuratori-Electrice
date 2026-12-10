@@ -46,7 +46,7 @@ export function MeasurementPicker({
                   inGroup
                     ? 'Deja în grup'
                     : missing
-                      ? 'Contorul nu transmite această mărime'
+                      ? 'Contorul nu trimite această mărime'
                       : undefined
                 }
                 right={<Reading m={snapshot[id]} size="sm" />}

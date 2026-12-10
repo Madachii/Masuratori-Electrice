@@ -71,7 +71,7 @@ export default function Home() {
               className={cn('rounded-full', wide && 'px-5')}
               onPress={() => setEditing((e) => !e)}
               accessibilityLabel={
-                editing ? 'Gata cu personalizarea' : 'Personalizează dashboard-ul'
+                editing ? 'Gata cu personalizarea' : 'Personalizează ecranul Acasă'
               }>
               <Icon
                 as={editing ? CheckIcon : SlidersHorizontalIcon}

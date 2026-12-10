@@ -123,7 +123,7 @@ export function MeterProvider({ children }: { children: React.ReactNode }) {
   // Without a counter there is nothing to read: say why instead of loading forever.
   const listError = list.meters
     ? list.meters.length === 0
-      ? 'Backendul nu are încă niciun contor'
+      ? 'Încă nu e înregistrat niciun contor pe server.'
       : null
     : list.error;
   const readings = polled.error || !listError ? polled : { ...polled, error: listError };
