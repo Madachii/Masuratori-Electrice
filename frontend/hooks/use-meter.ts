@@ -13,7 +13,10 @@ import * as React from 'react';
 
 const HISTORY_LENGTH = 90;
 
-export type History = Partial<Record<MeasurementId, number[]>>;
+/** A valid value and when the meter read it (ms), so a trend can say when each point is from. */
+export type HistoryPoint = { v: number; at: number };
+
+export type History = Partial<Record<MeasurementId, HistoryPoint[]>>;
 
 export interface MeterState {
   snapshot: Snapshot;
@@ -115,7 +118,7 @@ export function useMeter(
 
         update((prev) => ({
           snapshot: next,
-          history: extend(prev.history, next),
+          history: extend(prev.history, next, readAt),
           updatedAt: readAt,
           polledAt: Date.now(),
           error: null,
@@ -133,6 +136,10 @@ export function useMeter(
     return () => {
       alive = false;
       clearInterval(id);
+      // Forget this source's readings when leaving it. Coming back to it later (A, then B, then
+      // A again before B answered) would otherwise show A's old readings as current, and join
+      // its old trend to the new one.
+      setState({ source: null, value: EMPTY });
     };
   }, [source, intervalMs]);
 
@@ -140,11 +147,11 @@ export function useMeter(
 }
 
 /** Adds each valid value to its trend line, keeping the last HISTORY_LENGTH. */
-function extend(history: History, snapshot: Snapshot): History {
+function extend(history: History, snapshot: Snapshot, at: number): History {
   const out: History = { ...history };
   for (const m of Object.values(snapshot)) {
     if (m?.valid && m.value !== null)
-      out[m.id] = [...(history[m.id] ?? []), m.value].slice(-HISTORY_LENGTH);
+      out[m.id] = [...(history[m.id] ?? []), { v: m.value, at }].slice(-HISTORY_LENGTH);
   }
   return out;
 }

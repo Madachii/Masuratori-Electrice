@@ -29,8 +29,11 @@ export function niceTicks(lo: number, hi: number) {
   return ticks;
 }
 
-const decimalsOf = (step: number) =>
-  Number.isInteger(step) ? 0 : step * 10 === Math.round(step * 10) ? 1 : 2;
+/**
+ * As many decimals as the tick step has, so neighbouring ticks never print alike: a step of
+ * 0.0025 needs four (49,9975), not the two the values themselves use.
+ */
+const decimalsOf = (step: number) => step.toFixed(10).replace(/0+$/, '').split('.')[1]?.length ?? 0;
 
 /**
  * One measurement over time, as a 2px line that fills the width of its parent.
@@ -69,7 +72,10 @@ export function TrendChart({
   dim?: boolean;
 }) {
   const [width, setWidth] = React.useState(0);
-  const [active, setActive] = React.useState<number | null>(null);
+  const [hovered, setActive] = React.useState<number | null>(null);
+  // The data can get shorter under a resting pointer (another range, a refresh): a reading
+  // that no longer exists is simply not shown.
+  const active = hovered !== null && hovered < data.length ? hovered : null;
   const { colorScheme } = useColorScheme();
   const t = THEME[colorScheme ?? 'light'];
 

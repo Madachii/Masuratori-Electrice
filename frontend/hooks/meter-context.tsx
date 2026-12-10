@@ -13,6 +13,13 @@ const METERS_POLL_MS = 30_000;
 /** Where the chosen counter is kept, so the app opens on it after a restart. */
 const SELECTED_KEY = 'meter.selected';
 
+/**
+ * How many refreshes of the list in a row may leave out the counter being shown before the app
+ * gives up on it (it was removed) and moves to the first one. One miss is forgiven: a refresh
+ * can come back short while the server restarts.
+ */
+const MISSES_ALLOWED = 1;
+
 /** Shown until the backend has said which counters there are. */
 const PENDING_METER: Meter = { id: '', name: 'Contor', ratedCurrent: DEFAULT_RATED_CURRENT };
 
@@ -101,19 +108,32 @@ export function MeterProvider({ children }: { children: React.ReactNode }) {
   const [savedId, saveId] = useSavedMeterId();
 
   const meters = list.meters ?? [];
-  // The counter shown so far. If a refresh of the list leaves it out for a while, it stays
-  // selected instead of the app jumping to the first counter and starting its readings over.
-  const [kept, setKept] = React.useState<Meter | null>(null);
-  const wanted = savedId ?? kept?.id;
+  // The counter shown so far. If one refresh of the list leaves it out, it stays selected
+  // instead of the app jumping to the first counter and starting its readings over; if more
+  // refreshes leave it out, it was removed, and the app moves on.
+  const [kept, setKept] = React.useState<{
+    meter: Meter;
+    /** Refreshes in a row that left it out. */
+    misses: number;
+    /** The list those were counted on, so each refresh counts once. */
+    seen: Meter[] | null;
+  } | null>(null);
+  if (kept && list.meters && list.meters !== kept.seen) {
+    const listed = list.meters.some((m) => m.id === kept.meter.id);
+    setKept({ ...kept, seen: list.meters, misses: listed ? 0 : kept.misses + 1 });
+  }
+  const keptMeter = kept && kept.misses <= MISSES_ALLOWED ? kept.meter : null;
+  const wanted = savedId ?? keptMeter?.id;
   // Wait for the saved choice too, so the app does not start on the first counter and then jump.
   const selected =
     savedId === undefined
       ? null
       : (meters.find((m) => m.id === wanted) ??
-        (kept && kept.id === wanted ? kept : null) ??
+        (keptMeter && keptMeter.id === wanted ? keptMeter : null) ??
         meters[0] ??
         null);
-  if (selected && selected !== kept) setKept(selected);
+  if (selected && selected !== kept?.meter)
+    setKept({ meter: selected, misses: 0, seen: list.meters });
   const meter = selected ?? PENDING_METER;
 
   const selectedId = selected?.id;

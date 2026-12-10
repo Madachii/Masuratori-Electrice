@@ -7,7 +7,7 @@ import { Screen } from '@/components/screen';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
-import { POLL_MS, useMeterContext } from '@/hooks/meter-context';
+import { useMeterContext } from '@/hooks/meter-context';
 import { useBackendSeries, type SeriesRange } from '@/hooks/use-series';
 import { MEASUREMENT_GROUPS } from '@/lib/dashboard';
 import {
@@ -38,7 +38,11 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 export default function MeasurementDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const def = id && id in DEF_BY_ID ? DEF_BY_ID[id as MeasurementId] : null;
+  // Own keys only: "constructor" or "toString" in the address are not measurements.
+  const def =
+    id && Object.prototype.hasOwnProperty.call(DEF_BY_ID, id)
+      ? DEF_BY_ID[id as MeasurementId]
+      : null;
 
   return (
     <Screen>
@@ -165,8 +169,10 @@ function TrendCard({ def }: { def: MeasurementDef }) {
   const [range, setRange] = React.useState<SeriesRange>('all');
   const [table, setTable] = React.useState(false);
   const backend = useBackendSeries(def, meter.id, range, readings.updatedAt);
-  const values = backend ? backend.points.map((p) => p.v) : (readings.history[def.id] ?? []);
-  const times = backend?.points.map((p) => p.at);
+  // Both carry when each value was read: the backend stores it, the app keeps it per reading.
+  const points = backend ? backend.points : (readings.history[def.id] ?? []);
+  const values = points.map((p) => p.v);
+  const times = points.map((p) => p.at);
 
   const { factor, unit } = seriesScale(def.unit, values);
   const data = values.map((v) => v * factor);
@@ -184,17 +190,12 @@ function TrendCard({ def }: { def: MeasurementDef }) {
       : [];
 
   // Dates under the chart; hours when every reading is from the same day.
-  const sameDay = !!times && shortDate(times[0]) === shortDate(times[times.length - 1]);
+  const sameDay = times.length > 0 && shortDate(times[0]) === shortDate(times[times.length - 1]);
   const when = (ms: number) => (sameDay ? clock(ms).slice(0, 5) : shortDate(ms));
 
-  // Each reading's moment: from the stored history, or counted back from now for the readings
-  // since the app opened (one every POLL_MS).
-  const at = (i: number) =>
-    times
-      ? dateTime(times[i])
-      : i === data.length - 1
-        ? 'acum'
-        : `acum ${span(data.length - 1 - i, POLL_MS)}`;
+  // Each reading's moment: the day and hour for the stored history, to the second for the
+  // readings since the app opened.
+  const at = (i: number) => (backend ? dateTime(times[i]) : clock(times[i]));
   const scaled = band && {
     lo: band.lo * factor,
     hi: band.hi * factor,
@@ -204,7 +205,7 @@ function TrendCard({ def }: { def: MeasurementDef }) {
   const summary =
     data.length > 1
       ? [
-          `${LABEL[def.id]}, ${data.length} ${de(data.length)}citiri de la ${at(0)} până ${times ? `la ${at(data.length - 1)}` : 'acum'}`,
+          `${LABEL[def.id]}, ${data.length} ${de(data.length)}citiri de la ${at(0)} până la ${at(data.length - 1)}`,
           `între ${num(Math.min(...data), decimals)} și ${num(Math.max(...data), decimals)} ${unit}`,
           `ultima ${num(data[data.length - 1], decimals)} ${unit}`,
           scaled
@@ -238,7 +239,9 @@ function TrendCard({ def }: { def: MeasurementDef }) {
             </Text>
           ) : null
         ) : data.length > 1 ? (
-          <Text className="text-muted-foreground">ultimele {span(data.length, POLL_MS)}</Text>
+          <Text className="text-muted-foreground">
+            ultimele {span(times[times.length - 1] - times[0])}
+          </Text>
         ) : null}
       </View>
       {backend ? <Segmented value={range} onChange={setRange} options={RANGES} size="sm" /> : null}

@@ -63,21 +63,44 @@ const NO_URL =
 /** A counter the backend knows but that has sent nothing yet: not a failure, shown as such. */
 export const NO_READINGS = 'Încă nu există citiri. Valorile apar după prima citire a contorului.';
 
-async function getJson<T>(url: string): Promise<T> {
-  let response: Response;
+/**
+ * How long a request may take before it counts as failed. Without a limit, a request lost on
+ * the way (the phone changed networks) would wait for minutes, and the readings would stop
+ * with no word of why.
+ */
+const TIMEOUT_MS = 10_000;
+
+async function getJson<T>(url: string, timeoutMs = TIMEOUT_MS): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    response = await fetch(url);
-  } catch {
-    // The browser's own message ("Failed to fetch") says nothing to the person using the app.
-    throw new Error(
-      'Nu se poate conecta la server. Verifică dacă serverul e pornit și dacă dispozitivul e în aceeași rețea.'
-    );
+    let response: Response;
+    try {
+      response = await fetch(url, { signal: controller.signal });
+    } catch {
+      // The browser's own message ("Failed to fetch") says nothing to the person using the app.
+      throw new Error(
+        controller.signal.aborted
+          ? `Serverul nu a răspuns în ${timeoutMs / 1000} s. Verifică dacă serverul e pornit și dacă dispozitivul e în aceeași rețea.`
+          : 'Nu se poate conecta la server. Verifică dacă serverul e pornit și dacă dispozitivul e în aceeași rețea.'
+      );
+    }
+    if (!response.ok)
+      throw new Error(
+        `Serverul a întâmpinat o eroare (${response.status}). Încearcă din nou în câteva minute.`
+      );
+    try {
+      return await response.json();
+    } catch {
+      throw new Error(
+        controller.signal.aborted
+          ? `Serverul nu a răspuns în ${timeoutMs / 1000} s. Verifică dacă serverul e pornit și dacă dispozitivul e în aceeași rețea.`
+          : 'Serverul a trimis un răspuns care nu poate fi citit.'
+      );
+    }
+  } finally {
+    clearTimeout(timer);
   }
-  if (!response.ok)
-    throw new Error(
-      `Serverul a întâmpinat o eroare (${response.status}). Încearcă din nou în câteva minute.`
-    );
-  return response.json();
 }
 
 type CounterOut = { id: number; code: string; name: string; rated_current: number | null };
