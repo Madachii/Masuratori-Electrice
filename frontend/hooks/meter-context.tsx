@@ -73,9 +73,10 @@ function useSavedMeterId() {
 
   React.useEffect(() => {
     let alive = true;
+    // A choice made while the stored one was still loading wins over it.
     AsyncStorage.getItem(SELECTED_KEY)
-      .then((id) => alive && setSaved(id))
-      .catch(() => alive && setSaved(null));
+      .then((id) => alive && setSaved((prev) => (prev === undefined ? id : prev)))
+      .catch(() => alive && setSaved((prev) => (prev === undefined ? null : prev)));
     return () => {
       alive = false;
     };
@@ -97,9 +98,19 @@ export function MeterProvider({ children }: { children: React.ReactNode }) {
   const [savedId, saveId] = useSavedMeterId();
 
   const meters = list.meters ?? [];
+  // The counter shown so far. If a refresh of the list leaves it out for a while, it stays
+  // selected instead of the app jumping to the first counter and starting its readings over.
+  const [kept, setKept] = React.useState<Meter | null>(null);
+  const wanted = savedId ?? kept?.id;
   // Wait for the saved choice too, so the app does not start on the first counter and then jump.
   const selected =
-    savedId === undefined ? null : (meters.find((m) => m.id === savedId) ?? meters[0] ?? null);
+    savedId === undefined
+      ? null
+      : (meters.find((m) => m.id === wanted) ??
+        (kept && kept.id === wanted ? kept : null) ??
+        meters[0] ??
+        null);
+  if (selected && selected !== kept) setKept(selected);
   const meter = selected ?? PENDING_METER;
 
   const selectedId = selected?.id;
