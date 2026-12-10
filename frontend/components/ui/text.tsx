@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 import { Slot } from '@rn-primitives/slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-import { Platform, Text as RNText, type Role } from 'react-native';
+import { Platform, Text as RNText } from 'react-native';
 
 const textVariants = cva(
   cn(
@@ -13,27 +13,20 @@ const textVariants = cva(
   ),
   {
     variants: {
+      // The text roles of the app. Each sets size and face only: headings still say so with
+      // `role="heading"` where they are used, since the same look is a button elsewhere.
       variant: {
         default: '',
-        h1: cn(
-          'text-center text-4xl font-extrabold',
-          Platform.select({ web: 'scroll-m-20 text-balance' })
-        ),
-        h2: cn(
-          'border-border border-b pb-2 text-3xl font-sans-semibold',
-          Platform.select({ web: 'scroll-m-20 first:mt-0' })
-        ),
-        h3: cn('text-2xl font-sans-semibold', Platform.select({ web: 'scroll-m-20' })),
-        h4: cn('text-xl font-sans-semibold', Platform.select({ web: 'scroll-m-20' })),
-        p: 'mt-3 leading-7 sm:mt-6',
-        blockquote: 'mt-4 border-l-2 pl-3 italic sm:mt-6 sm:pl-6',
-        code: cn(
-          'bg-muted relative rounded px-[0.3rem] py-[0.2rem] font-mono text-sm font-sans-semibold'
-        ),
-        lead: 'text-muted-foreground text-xl',
-        large: 'text-lg font-sans-semibold',
-        small: 'text-sm font-sans-medium leading-none',
-        muted: 'text-muted-foreground text-sm',
+        /** A screen's name, and the counter's name on Acasă. */
+        title: 'font-display-bold text-4xl',
+        /** A card's name: "Putere activă", "Evoluție", a sheet's title. */
+        cardTitle: 'font-display text-xl',
+        /** An item's name in a list of options: a module, a preset. */
+        itemTitle: 'font-display text-base',
+        /** A section's name on its engraved plate (see SectionHeading). */
+        plate: 'font-display text-base uppercase leading-5 tracking-widest text-plate-foreground',
+        /** Notes and secondary lines. */
+        muted: 'text-sm text-muted-foreground',
       },
     },
     defaultVariants: {
@@ -43,24 +36,6 @@ const textVariants = cva(
 );
 
 type TextVariantProps = VariantProps<typeof textVariants>;
-
-type TextVariant = NonNullable<TextVariantProps['variant']>;
-
-const ROLE: Partial<Record<TextVariant, Role>> = {
-  h1: 'heading',
-  h2: 'heading',
-  h3: 'heading',
-  h4: 'heading',
-  blockquote: Platform.select({ web: 'blockquote' as Role }),
-  code: Platform.select({ web: 'code' as Role }),
-};
-
-const ARIA_LEVEL: Partial<Record<TextVariant, string>> = {
-  h1: '1',
-  h2: '2',
-  h3: '3',
-  h4: '4',
-};
 
 const TextClassContext = React.createContext<string | undefined>(undefined);
 
@@ -76,14 +51,7 @@ function Text({
   }) {
   const textClass = React.useContext(TextClassContext);
   const Component = asChild ? Slot : RNText;
-  return (
-    <Component
-      className={cn(textVariants({ variant }), textClass, className)}
-      role={variant ? ROLE[variant] : undefined}
-      aria-level={variant ? ARIA_LEVEL[variant] : undefined}
-      {...props}
-    />
-  );
+  return <Component className={cn(textVariants({ variant }), textClass, className)} {...props} />;
 }
 
 export { Text, TextClassContext };

@@ -255,7 +255,7 @@ export function TrendChart({
       {chart && active !== null && readout ? (
         <View
           pointerEvents="none"
-          className="absolute rounded-[2px] border border-border bg-card px-2 py-1"
+          className="absolute rounded-md border border-border bg-card px-2 py-1"
           style={{ ...readout, width: READOUT_WIDTH }}>
           <Text className="font-sans-semibold text-sm" style={{ fontVariant: ['tabular-nums'] }}>
             {num(data[active], decimals)}

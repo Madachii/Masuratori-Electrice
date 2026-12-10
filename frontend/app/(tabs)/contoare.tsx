@@ -1,6 +1,7 @@
 import { Screen, ScreenTitle } from '@/components/screen';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
+import { PRESS } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { useMeterContext } from '@/hooks/meter-context';
 import { useNow } from '@/hooks/use-meter';
@@ -92,9 +93,9 @@ function MeterRow({
       // react-native-web no longer turns accessibilityState into aria-checked.
       aria-checked={selected}
       className={cn(
-        'min-h-[72px] flex-row items-center gap-4 px-5 py-3',
+        'min-h-row-lg flex-row items-center gap-4 px-5 py-3',
         !first && 'border-t border-border',
-        selected ? 'bg-primary-soft' : 'active:bg-muted web:hover:bg-muted/50'
+        selected ? 'bg-primary-soft' : PRESS
       )}>
       <View className="size-12 items-center justify-center rounded-lg bg-primary-soft">
         <Icon as={GaugeIcon} className="size-6 text-primary" />

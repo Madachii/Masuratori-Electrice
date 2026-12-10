@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { PRESS } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 import { XIcon } from 'lucide-react-native';
@@ -46,7 +47,7 @@ export function Sheet({
           style={{ maxHeight: height * (wide ? 0.8 : 0.85) }}>
           <View className="flex-row items-start gap-3 border-b border-border px-5 pb-4 pt-5">
             <View className="flex-1 gap-0.5">
-              <Text className="font-display text-lg">{title}</Text>
+              <Text variant="cardTitle">{title}</Text>
               {subtitle ? <Text className="text-sm text-muted-foreground">{subtitle}</Text> : null}
             </View>
             <Button
@@ -93,7 +94,8 @@ export function SheetOption({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       className={cn(
-        'flex-row items-center gap-3 border-t border-border py-3 active:bg-accent web:hover:bg-accent/50',
+        'flex-row items-center gap-3 border-t border-border py-3',
+        PRESS,
         disabled && 'opacity-50'
       )}>
       <View className="flex-1 gap-0.5">

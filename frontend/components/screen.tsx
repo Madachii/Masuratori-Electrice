@@ -33,7 +33,7 @@ export function Screen({
 export function ScreenTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <View className="gap-1">
-      <Text role="heading" aria-level={1} className="font-display-bold text-4xl">
+      <Text role="heading" aria-level={1} variant="title">
         {title}
       </Text>
       {subtitle ? <Text className="text-muted-foreground">{subtitle}</Text> : null}

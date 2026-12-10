@@ -4,6 +4,7 @@ import { Reading, SectionHeading } from '@/components/meter/reading';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { NativeOnlyAnimatedView } from '@/components/ui/native-only-animated-view';
+import { PRESS } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import type { useDashboardLayout } from '@/hooks/use-dashboard-layout';
 import {
@@ -75,12 +76,13 @@ export function DashboardEditor({
                 accessibilityRole="radio"
                 aria-checked={active}
                 className={cn(
-                  'flex-row items-center gap-3 px-4 py-3 active:bg-accent web:hover:bg-accent/50',
+                  'flex-row items-center gap-3 px-4 py-3',
+                  PRESS,
                   i > 0 && 'border-t border-border',
                   active && 'bg-primary-soft'
                 )}>
                 <View className="flex-1 gap-0.5">
-                  <Text className={cn('font-display text-base', active && 'text-primary')}>
+                  <Text variant="itemTitle" className={cn(active && 'text-primary')}>
                     {p.title}
                   </Text>
                   <Text className="text-xs text-muted-foreground">{p.description}</Text>
@@ -118,7 +120,10 @@ export function DashboardEditor({
         <Pressable
           onPress={() => setPicker({ kind: 'add-module' })}
           accessibilityRole="button"
-          className="flex-row items-center justify-center gap-2 rounded-lg border border-dashed border-border py-5 active:bg-accent web:hover:bg-accent/50">
+          className={cn(
+            'flex-row items-center justify-center gap-2 rounded-lg border border-dashed border-border py-5',
+            PRESS
+          )}>
           <Icon as={PlusIcon} className="size-4" />
           <Text className="font-sans-medium">Adaugă modul</Text>
         </Pressable>
@@ -196,10 +201,12 @@ function ModuleCard({
             placeholder="Fără titlu"
             maxLength={40}
             accessibilityLabel="Titlul grupului"
-            className="-ml-2 min-w-0 flex-1 rounded-md px-2 py-1 font-display text-base text-foreground placeholder:text-muted-foreground web:outline-none web:focus:bg-accent/50"
+            className="-ml-2 min-w-0 flex-1 rounded-md px-2 py-1 font-display text-base text-foreground placeholder:text-muted-foreground web:outline-none web:focus:bg-muted/50"
           />
         ) : (
-          <Text className="flex-1 font-display text-base">{title}</Text>
+          <Text variant="itemTitle" className="flex-1">
+            {title}
+          </Text>
         )}
         <IconButton
           icon={ArrowUpIcon}
@@ -236,7 +243,7 @@ function ModuleCard({
                 onPress={() => onPick({ kind: 'replace-measurement', module: m, id })}
                 accessibilityRole="button"
                 accessibilityLabel={`Înlocuiește ${LABEL[id]}`}
-                className="gap-0.5 py-2 pl-3 pr-2 active:bg-accent web:hover:bg-accent/50">
+                className={cn('gap-0.5 py-2 pl-3 pr-2', PRESS)}>
                 <Text className="text-xs text-muted-foreground">{LABEL[id]}</Text>
                 <Reading m={snapshot[id]} size="sm" />
               </Pressable>
@@ -244,7 +251,7 @@ function ModuleCard({
                 onPress={() => l.removeMeasurement(m.key, id)}
                 accessibilityRole="button"
                 accessibilityLabel={`Scoate ${LABEL[id]} din grup`}
-                className="justify-center self-stretch border-l border-border px-2.5 active:bg-accent web:hover:bg-destructive/10">
+                className="justify-center self-stretch border-l border-border px-2.5 active:bg-destructive-soft web:hover:bg-destructive/10">
                 <Icon as={XIcon} className="size-3.5 text-muted-foreground" />
               </Pressable>
             </View>
@@ -253,7 +260,10 @@ function ModuleCard({
             <Pressable
               onPress={() => onPick({ kind: 'add-measurement', module: m })}
               accessibilityRole="button"
-              className="min-h-[52px] flex-row items-center gap-1.5 rounded-md border border-dashed border-border px-3 active:bg-accent web:hover:bg-accent/50">
+              className={cn(
+                'min-h-row flex-row items-center gap-1.5 rounded-md border border-dashed border-border px-3',
+                PRESS
+              )}>
               <Icon as={PlusIcon} className="size-3.5" />
               <Text className="text-sm">Mărime</Text>
             </Pressable>

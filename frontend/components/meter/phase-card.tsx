@@ -1,6 +1,7 @@
 import { PanelMeter } from '@/components/meter/panel-meter';
 import { ErrorTag, Pill, Reading } from '@/components/meter/reading';
 import { LoadBar, PHASE_BG } from '@/components/meter/scales';
+import { PRESS, PRESS_AREA } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { openMeasurement } from '@/lib/navigation';
 import type { Measurement, Snapshot } from '@/lib/measurements';
@@ -53,7 +54,7 @@ export function PhasesCard({
               <Pressable
                 onPress={() => openMeasurement(p.voltage)}
                 accessibilityRole="button"
-                className="gap-1">
+                className={cn('gap-1', PRESS_AREA)}>
                 <Text className={cn('font-display-bold', wide ? 'text-2xl' : 'text-lg')}>
                   L{p.phase}
                 </Text>
@@ -63,25 +64,27 @@ export function PhasesCard({
                 <ErrorTag m={s[p.voltage]} />
               </Pressable>
 
-              <Pressable
-                onPress={() => openMeasurement(p.current)}
-                accessibilityRole="button"
-                className="gap-1 border-t border-border pt-3">
-                <Reading m={s[p.current]} size={wide ? 'lg' : 'md'} />
-                <ErrorTag m={s[p.current]} />
-                <LoadBar
-                  value={valueOf(s[p.current])}
-                  rated={ratedCurrent}
-                  phase={p.phase as Phase}
-                  bare={!wide}
-                />
-              </Pressable>
+              <View className="border-t border-border pt-3">
+                <Pressable
+                  onPress={() => openMeasurement(p.current)}
+                  accessibilityRole="button"
+                  className={cn('gap-1', PRESS_AREA)}>
+                  <Reading m={s[p.current]} size={wide ? 'lg' : 'md'} />
+                  <ErrorTag m={s[p.current]} />
+                  <LoadBar
+                    value={valueOf(s[p.current])}
+                    rated={ratedCurrent}
+                    phase={p.phase as Phase}
+                    bare={!wide}
+                  />
+                </Pressable>
+              </View>
 
               {wide ? (
                 <Pressable
                   onPress={() => openMeasurement(p.line)}
                   accessibilityRole="button"
-                  className="flex-row items-baseline gap-2">
+                  className={cn('flex-row items-baseline gap-2', PRESS_AREA)}>
                   <Text className="text-sm text-muted-foreground">{lineLabel(p.phase)}</Text>
                   <Reading m={s[p.line]} size="sm" />
                 </Pressable>
@@ -104,7 +107,7 @@ export function PhasesCard({
             key={p.line}
             onPress={() => openMeasurement(p.line)}
             accessibilityRole="button"
-            className={cn('flex-1 gap-0.5 px-2.5 py-2', i > 0 && 'border-l border-border')}>
+            className={cn('flex-1 gap-0.5 px-2.5 py-2', i > 0 && 'border-l border-border', PRESS)}>
             <Text className="text-xs text-muted-foreground">{lineLabel(p.phase)}</Text>
             <Reading m={s[p.line]} size="sm" />
           </Pressable>

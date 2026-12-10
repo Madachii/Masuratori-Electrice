@@ -12,6 +12,7 @@ import { Screen } from '@/components/screen';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { PRESS_AREA } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { POLL_MS, useMeterContext } from '@/hooks/meter-context';
 import { useDashboardLayout } from '@/hooks/use-dashboard-layout';
@@ -58,8 +59,11 @@ export default function Home() {
               disabled={meters.length < 2}
               accessibilityRole="button"
               accessibilityLabel={`${meter.name}, schimbă contorul`}
-              className="flex-row items-center gap-2 self-start">
-              <Text className="font-display-bold text-4xl">{meter.name}</Text>
+              className={cn(
+                'flex-row items-center gap-2 self-start',
+                meters.length > 1 && PRESS_AREA
+              )}>
+              <Text variant="title">{meter.name}</Text>
               {meters.length > 1 ? (
                 <Icon as={ChevronDownIcon} className="mt-1 size-6 text-muted-foreground" />
               ) : null}
@@ -134,7 +138,7 @@ function EmptyDashboard({ onEdit }: { onEdit: () => void }) {
     <View className="items-center gap-4 rounded-lg border border-dashed border-border px-6 py-16">
       <Icon as={LayoutDashboardIcon} className="size-8 text-muted-foreground" />
       <View className="items-center gap-1">
-        <Text className="font-display text-lg">Dashboard-ul e gol</Text>
+        <Text variant="cardTitle">Dashboard-ul e gol</Text>
         <Text className="text-center text-sm text-muted-foreground">
           Adaugă modulele pe care vrei să le urmărești.
         </Text>

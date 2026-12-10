@@ -1,6 +1,7 @@
 import { ErrorTag, Reading, SectionHeading } from '@/components/meter/reading';
 import { Card } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
+import { PRESS } from '@/components/ui/press';
 import { Text } from '@/components/ui/text';
 import { MEASUREMENT_GROUPS } from '@/lib/dashboard';
 import { LABEL, rawText } from '@/lib/format';
@@ -93,7 +94,8 @@ function Row({ id, snapshot, first }: { id: MeasurementId; snapshot: Snapshot; f
       onPress={() => openMeasurement(id)}
       accessibilityRole="button"
       className={cn(
-        'min-h-[60px] flex-row items-center gap-3 py-3 pl-5 pr-4 active:bg-muted web:hover:bg-muted/50',
+        'min-h-row flex-row items-center gap-3 py-3 pl-5 pr-4',
+        PRESS,
         !first && 'border-t border-border'
       )}>
       <View className="flex-1 gap-0.5">
@@ -133,7 +135,7 @@ export function Segmented<T extends string>({
             role="tab"
             aria-selected={selected}
             className={cn(
-              'flex-1 items-center rounded-[2px] border border-transparent',
+              'flex-1 items-center rounded-md border border-transparent',
               size === 'sm' ? 'py-1.5' : 'py-2.5',
               selected && 'border-border bg-card'
             )}>

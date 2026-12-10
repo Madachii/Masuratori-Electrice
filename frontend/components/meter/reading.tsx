@@ -114,7 +114,7 @@ const PILL_TEXT = {
   bad: 'text-destructive',
 } as const;
 
-/** Small rounded label, e.g. "Live" or an error. */
+/** A short status label beside a value: "Valid", "În afara benzii", an error. */
 export function Pill({
   tone = 'neutral',
   children,
@@ -129,7 +129,7 @@ export function Pill({
   return (
     <View
       className={cn(
-        'shrink-0 flex-row items-center gap-1.5 self-start rounded-[2px] px-2 py-0.5',
+        'shrink-0 flex-row items-center gap-1.5 self-start rounded-md px-2 py-0.5',
         PILL_TONE[tone],
         className
       )}>
@@ -155,11 +155,8 @@ export function ErrorTag({ m, className }: { m?: Measurement; className?: string
 export function SectionHeading({ title, note }: { title: string; note?: string }) {
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <View className="rounded-[2px] bg-plate px-2.5 py-1">
-        <Text
-          role="heading"
-          aria-level={2}
-          className="font-display text-[15px] uppercase leading-5 tracking-[1.5px] text-plate-foreground">
+      <View className="rounded-md bg-plate px-2.5 py-1">
+        <Text role="heading" aria-level={2} variant="plate">
           {title}
         </Text>
       </View>
