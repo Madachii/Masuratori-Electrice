@@ -16,6 +16,7 @@ import { Text } from '@/components/ui/text';
 import { POLL_MS, useMeterContext } from '@/hooks/meter-context';
 import { useDashboardLayout } from '@/hooks/use-dashboard-layout';
 import { LOCATION } from '@/lib/meters';
+import { openMeasurement } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { router } from 'expo-router';
 import {
@@ -28,7 +29,7 @@ import * as React from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 
 export default function Home() {
-  const { meter, meters, readings, live, available, errors } = useMeterContext();
+  const { meter, meters, readings, live, available, errors, outside } = useMeterContext();
   const { width } = useWindowDimensions();
   const wide = width >= 900;
   const layout = useDashboardLayout();
@@ -94,11 +95,15 @@ export default function Home() {
         <ValidationBanner
           snapshot={readings.snapshot}
           errors={errors}
+          outside={outside}
           onPress={() =>
-            router.navigate({
-              pathname: '/marimi',
-              params: { filtru: errors.length ? 'erori' : 'toate' },
-            })
+            // One value outside its band: straight to it; otherwise the list.
+            !errors.length && outside.length === 1
+              ? openMeasurement(outside[0])
+              : router.navigate({
+                  pathname: '/marimi',
+                  params: { filtru: errors.length ? 'erori' : 'toate' },
+                })
           }
         />
       )}

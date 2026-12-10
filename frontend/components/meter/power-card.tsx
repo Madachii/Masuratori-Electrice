@@ -1,4 +1,4 @@
-import { ErrorTag, Pill, Reading } from '@/components/meter/reading';
+import { ErrorTag, Reading } from '@/components/meter/reading';
 import { NoTrend, TrendChart } from '@/components/meter/trend-chart';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -37,15 +37,8 @@ export function PowerCard({
         className="gap-3">
         <View className="flex-row items-start justify-between gap-3">
           <Text className="flex-1 font-display text-xl">Putere activă</Text>
-          {p && !p.valid ? (
-            <ErrorTag m={p} />
-          ) : live ? (
-            <Pill tone="primary" icon={<View className="size-1.5 rounded-full bg-primary" />}>
-              Live
-            </Pill>
-          ) : p ? (
-            <Pill>la ultima citire</Pill>
-          ) : null}
+          {/* Whether readings are live is said once, by the lamp in the header. */}
+          <ErrorTag m={p} />
         </View>
         <Reading m={p} size="xl" />
       </Pressable>

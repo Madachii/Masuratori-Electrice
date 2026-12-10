@@ -6,6 +6,7 @@ import { MEASUREMENT_GROUPS } from '@/lib/dashboard';
 import { LABEL, rawText } from '@/lib/format';
 import type { MeasurementId, Snapshot } from '@/lib/measurements';
 import { openMeasurement } from '@/lib/navigation';
+import { bandFor, inBand } from '@/lib/ranges';
 import { cn } from '@/lib/utils';
 import { ChevronRightIcon } from 'lucide-react-native';
 import { Pressable, View } from 'react-native';
@@ -85,6 +86,8 @@ export function MeasurementList({
 function Row({ id, snapshot, first }: { id: MeasurementId; snapshot: Snapshot; first: boolean }) {
   const m = snapshot[id];
   const invalid = m && !m.valid;
+  const band = bandFor(id);
+  const outside = !!band && !!m?.valid && m.value !== null && !inBand(band, m.value);
   return (
     <Pressable
       onPress={() => openMeasurement(id)}
@@ -97,7 +100,11 @@ function Row({ id, snapshot, first }: { id: MeasurementId; snapshot: Snapshot; f
         <Text>{LABEL[id]}</Text>
         {invalid ? <Text className="text-sm text-muted-foreground">raw {rawText(m)}</Text> : null}
       </View>
-      {invalid ? <ErrorTag m={m} className="self-center" /> : <Reading m={m} size="sm" />}
+      {invalid ? (
+        <ErrorTag m={m} className="self-center" />
+      ) : (
+        <Reading m={m} size="sm" alarm={outside} />
+      )}
       <Icon as={ChevronRightIcon} className="size-5 text-muted-foreground" />
     </Pressable>
   );

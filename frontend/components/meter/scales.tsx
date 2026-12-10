@@ -103,11 +103,14 @@ export function LoadBar({
   value,
   rated,
   phase,
+  bare,
   className,
 }: {
   value: number | null;
   rated: number;
   phase?: Phase;
+  /** Only the bar, where there is no room for the percentage under it. */
+  bare?: boolean;
   className?: string;
 }) {
   return (
@@ -122,11 +125,13 @@ export function LoadBar({
           ) : null}
         </View>
       </View>
-      <Text className="h-4 text-xs text-muted-foreground">
-        {value !== null
-          ? `${Math.round((value / rated) * 100)}% din ${rated} A`
-          : `nominal ${rated} A`}
-      </Text>
+      {bare ? null : (
+        <Text className="h-4 text-xs text-muted-foreground">
+          {value !== null
+            ? `${Math.round((value / rated) * 100)}% din ${rated} A`
+            : `nominal ${rated} A`}
+        </Text>
+      )}
     </View>
   );
 }
