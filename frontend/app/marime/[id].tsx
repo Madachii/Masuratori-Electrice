@@ -63,7 +63,9 @@ function Detail({ def }: { def: MeasurementDef }) {
             {phase ? `Faza L${phase}` : group}
           </Text>
         </View>
-        <Text className="font-display-bold text-4xl tracking-tight">{LABEL[def.id]}</Text>
+        <Text role="heading" aria-level={1} className="font-display-bold text-4xl tracking-tight">
+          {LABEL[def.id]}
+        </Text>
       </View>
 
       {!m && readings.error ? (

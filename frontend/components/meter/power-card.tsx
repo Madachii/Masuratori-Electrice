@@ -31,7 +31,10 @@ export function PowerCard({
   const kw = (history.P_ACTIVE ?? []).map((w) => w / 1000);
   return (
     <Card className={cn('gap-4 p-6', className)}>
-      <Pressable onPress={() => openMeasurement('P_ACTIVE')} className="gap-3">
+      <Pressable
+        onPress={() => openMeasurement('P_ACTIVE')}
+        accessibilityRole="button"
+        className="gap-3">
         <View className="flex-row items-start justify-between gap-3">
           <Text className="flex-1 font-display text-xl">Putere activă</Text>
           {p && !p.valid ? (

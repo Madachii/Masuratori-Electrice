@@ -47,6 +47,7 @@ export function PhasesCard({
             </View>
             <Pressable
               onPress={() => openMeasurement(p.line)}
+              accessibilityRole="button"
               className="flex-row items-baseline gap-2">
               <Text className="text-sm text-muted-foreground">
                 L{p.phase}–L{(p.phase % 3) + 1}
@@ -56,7 +57,10 @@ export function PhasesCard({
           </View>
 
           <View className="flex-row gap-5">
-            <Pressable onPress={() => openMeasurement(p.voltage)} className="flex-1 gap-1">
+            <Pressable
+              onPress={() => openMeasurement(p.voltage)}
+              accessibilityRole="button"
+              className="flex-1 gap-1">
               <Text className="text-sm text-muted-foreground">Tensiune fază–neutru</Text>
               <Reading m={s[p.voltage]} size="lg" />
               <ErrorTag m={s[p.voltage]} />
@@ -66,7 +70,10 @@ export function PhasesCard({
                 className="mt-1"
               />
             </Pressable>
-            <Pressable onPress={() => openMeasurement(p.current)} className="flex-1 gap-1">
+            <Pressable
+              onPress={() => openMeasurement(p.current)}
+              accessibilityRole="button"
+              className="flex-1 gap-1">
               <Text className="text-sm text-muted-foreground">Curent</Text>
               <Reading m={s[p.current]} size="lg" />
               <ErrorTag m={s[p.current]} />

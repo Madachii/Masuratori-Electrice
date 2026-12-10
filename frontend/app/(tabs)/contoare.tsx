@@ -88,7 +88,8 @@ function MeterRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      // react-native-web no longer turns accessibilityState into aria-checked.
+      aria-checked={selected}
       className={cn(
         'min-h-[72px] flex-row items-center gap-4 px-5 py-3',
         !first && 'border-t border-border',
@@ -132,6 +133,12 @@ function ReadStatus({ meter }: { meter: Meter }) {
       <Text className="shrink text-sm text-muted-foreground" numberOfLines={1}>
         {subtitle(meter)}
         {readings.updatedAt !== null ? ` · citit ${ago(readings.updatedAt, now)}` : ''}
+        {/* Said in words too, not only by the dot's color. */}
+        {failed
+          ? ' · nu poate fi citit'
+          : !live && readings.updatedAt !== null
+            ? ' · fără citiri recente'
+            : ''}
       </Text>
     </View>
   );

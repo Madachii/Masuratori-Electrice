@@ -46,7 +46,13 @@ export function BandScale({
   );
 
   return (
-    <View className={cn('gap-1.5', className)}>
+    // Read as one sentence instead of the bare tick numbers.
+    <View
+      role="img"
+      aria-label={`Interval normal ${lo}–${hi}${
+        value === null ? '' : ok ? ', valoarea e în interval' : ', valoarea e în afara intervalului'
+      }`}
+      className={cn('gap-1.5', className)}>
       <View className="h-5 justify-center">
         <View className="h-2 rounded-full bg-muted" />
         <View

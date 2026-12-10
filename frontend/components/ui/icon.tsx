@@ -49,6 +49,8 @@ function Icon({ as: IconComponent, className, size = 14, ...props }: IconProps) 
       as={IconComponent}
       className={cn('text-foreground', textClass, className)}
       size={size}
+      // Icons here sit next to text that says the same; screen readers skip them.
+      aria-hidden
       {...props}
     />
   );

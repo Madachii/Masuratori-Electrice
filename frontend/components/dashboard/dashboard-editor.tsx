@@ -72,7 +72,7 @@ export function DashboardEditor({
                 key={p.id}
                 onPress={() => l.applyPreset(p.id)}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
+                aria-checked={active}
                 className={cn(
                   'min-w-[220px] flex-1 gap-1 rounded-lg border p-4 active:bg-accent web:hover:bg-accent/50',
                   active ? 'border-primary bg-primary-soft' : 'border-border bg-card'
