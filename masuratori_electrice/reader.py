@@ -6,6 +6,8 @@ from pymodbus.client import AsyncModbusSerialClient
 from pymodbus.exceptions import ModbusException
 from pymodbus.pdu import ExceptionResponse
 
+from .constants import MODBUS_EXCEPTIONS
+
 
 async def read(
     client: AsyncModbusSerialClient,
@@ -18,8 +20,17 @@ async def read(
     )
 
     if isinstance(response, ExceptionResponse):
-        raise ModbusException(f"modbus exception {response.exception_code}")
+        code = response.exception_code
+        meaning = MODBUS_EXCEPTIONS.get(code)
+        detail = f"modbus exception {code} ({meaning})" if meaning else f"modbus exception {code}"
+        raise ModbusException(detail)
     if response.isError():
         raise ModbusException(str(response))
 
-    return list(response.registers)
+    registers = list(response.registers)
+    if len(registers) != count:
+        raise ModbusException(
+            f"short response at {address}: expected {count} register(s), got {len(registers)}"
+        )
+
+    return registers

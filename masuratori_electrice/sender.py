@@ -30,6 +30,30 @@ def counter_url(base_url: str, code: str) -> str:
     return f"{base_url.rstrip('/')}/api/counters/{quote(code, safe='')}/measurements"
 
 
+async def check_backend(base_url: str, *, timeout: float = 3.0) -> tuple[bool, str]:
+    """Verify the backend API is reachable and responding."""
+    target = f"{base_url.rstrip('/')}/api/counters"
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await client.get(target)
+        response.raise_for_status()
+        data = response.json()
+        if isinstance(data, list):
+            return True, f"reachable at {base_url.rstrip('/')} ({len(data)} counter(s) registered)"
+        return True, f"reachable at {base_url.rstrip('/')}"
+    except httpx.ConnectError:
+        return False, (
+            f"cannot connect to {base_url.rstrip('/')} — is the backend running? "
+            "(start with: cd backend && uv run uvicorn app.main:app --host 0.0.0.0 --port 8000)"
+        )
+    except httpx.TimeoutException:
+        return False, f"timed out contacting {target} after {timeout:g} s"
+    except httpx.HTTPStatusError as exc:
+        return False, f"HTTP {exc.response.status_code} from {target}"
+    except Exception as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+
+
 async def ensure_counter(
     base_url: str,
     code: str,
@@ -57,14 +81,15 @@ async def ensure_counter(
 
 async def send(measurements: list[Measurement], url: str) -> bool:
     payload = [measurement.model_dump() for measurement in measurements]
-    logger.info("POST %s (%d values): %s", url, len(payload), payload)
+    logger.debug("POST %s (%d values): %s", url, len(payload), payload)
 
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             response = await client.post(url, json=payload)
             response.raise_for_status()
+        logger.info("POST %s (%d values) OK", url, len(payload))
         return True
     except Exception as exc:
         # TODO: store the batch for retry once the failed-reads target is known.
-        logger.warning("send failed: %s", exc)
+        logger.warning("send failed (%s): %s", url, exc)
         return False

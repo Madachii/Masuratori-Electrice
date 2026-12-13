@@ -156,6 +156,9 @@ class DecodeValueTests(unittest.TestCase):
         # mantissa 1, exponent 0, factor 2 -> 1 * 100 = 100
         self.assertEqual(decode_energy([1, 0, 0, 0x0002]), 100.0)
 
+    def test_two_register_energy_low_word_first(self) -> None:
+        self.assertEqual(decode_energy([0x0002, 0x0001]), 65538.0)
+
 
 class ReadAllTests(unittest.IsolatedAsyncioTestCase):
     async def test_builds_every_measurement(self) -> None:
@@ -175,7 +178,31 @@ class ReadAllTests(unittest.IsolatedAsyncioTestCase):
         by_name = {measurement.name: measurement for measurement in measurements}
         self.assertEqual(by_name["power_factor"].unit, "")
         self.assertEqual(by_name["frequency"].unit, "Hz")
-        self.assertEqual(by_name["active_energy_combined"].raw, 1.0)
+        self.assertEqual(
+            by_name["active_energy_combined"].raw,
+            float(0x42C8 << 16),
+        )
+
+    async def test_a_rejected_field_is_skipped(self) -> None:
+        async def fake_read(client, address, count, device_id=2):
+            if address == 4618:
+                raise ModbusException("modbus exception 2")
+            return [0, 0x42C8]
+
+        skipped: list[str] = []
+
+        with patch("masuratori_electrice.measurements.read", new=fake_read):
+            measurements = await read_all(
+                None,
+                on_error=lambda field, exc: skipped.append(field.name),
+            )
+
+        self.assertEqual(skipped, ["intensity_neutral"])
+        self.assertEqual(len(measurements), 25)
+        self.assertNotIn(
+            "intensity_neutral",
+            {measurement.name for measurement in measurements},
+        )
 
 class SenderTests(unittest.TestCase):
     def test_counter_code(self) -> None:

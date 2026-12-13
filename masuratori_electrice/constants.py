@@ -46,12 +46,30 @@ ACTIVE_POWER_DEMAND_ADDRESS = 4844  # 404845
 REACTIVE_POWER_DEMAND_ADDRESS = 4846  # 404847
 APPARENT_POWER_DEMAND_ADDRESS = 4848  # 404849
 
-# Energy, fixed point, four registers each.
+# Energy, fixed point. The kWh/kVAh objects use two registers; the manual's
+# four-register 2^a * mantissa * 10^b objects are the separate Wh/VAh range.
 ACTIVE_ENERGY_FORWARD_ADDRESS = 6258  # 406259, kWh
 ACTIVE_ENERGY_REVERSE_ADDRESS = 6260  # 406261, kWh
 ACTIVE_ENERGY_COMBINED_ADDRESS = 6262  # 406263, kWh
 APPARENT_ENERGY_ADDRESS = 6270  # 406271, kVAh
-ENERGY_COUNT = 4
+ENERGY_COUNT = 2
 
-# The manual's default for register 402002 is "low-order word first".
+# Device configuration registers, section 9.3.6 in the PXR manual.
+INVALID_OBJECT_ACCESS_ADDRESS = 2000  # 402001, 0x07D0
+FLOAT_WORD_ORDER_ADDRESS = 2001  # 402002, 0x07D1 (!= 0: low word first)
+FIXED_WORD_ORDER_ADDRESS = 2002  # 402003, 0x07D2 (!= 0: low word first)
+
+# The manual's default for registers 402002 and 402003 is "low-order word first".
 FLOAT_LOW_WORD_FIRST = True
+FIXED_LOW_WORD_FIRST = True
+
+# Modbus exception codes documented in Table 41 of the PXR manual.
+MODBUS_EXCEPTIONS: dict[int, str] = {
+    1: "unsupported function code",
+    2: "unsupported register or address",
+    3: "invalid data value",
+    4: "device failure or partial multi-register read",
+    5: "acknowledge (processing)",
+    6: "slave device busy",
+    7: "negative acknowledge",
+}

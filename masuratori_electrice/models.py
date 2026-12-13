@@ -31,6 +31,7 @@ class HealthStatus(IntEnum):
     PORT_ERROR = 1
     NO_RESPONSE = 2
     BAD_IDENTITY = 3
+    BACKEND_ERROR = 4
 
 
 class HealthResult(BaseModel):

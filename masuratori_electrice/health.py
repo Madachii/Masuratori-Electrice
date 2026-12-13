@@ -7,7 +7,7 @@ code; the CLI turns that code into a sentence.
 from __future__ import annotations
 
 from pymodbus.client import AsyncModbusSerialClient
-from pymodbus.exceptions import ModbusException, ModbusIOException
+from pymodbus.exceptions import ConnectionException, ModbusException, ModbusIOException
 
 from .constants import (
     DEVICE_NAME_ADDRESS,
@@ -70,6 +70,12 @@ async def _check_port(settings: SerialSettings) -> HealthResult:
     try:
         try:
             identity = await identify(client, settings.device_id)
+        except ConnectionException as exc:
+            return HealthResult(
+                status=HealthStatus.PORT_ERROR,
+                port=settings.port,
+                detail=str(exc),
+            )
         except ModbusIOException as exc:
             return HealthResult(
                 status=HealthStatus.NO_RESPONSE,
@@ -90,11 +96,16 @@ async def _check_port(settings: SerialSettings) -> HealthResult:
             )
 
         if not identity.startswith("EATON PXR25"):
+            detail = (
+                "detected EATON PXR20 (currents only; PXR25 required for full metering)"
+                if identity.startswith("EATON PXR20")
+                else f"unexpected identity {identity!r}"
+            )
             return HealthResult(
                 status=HealthStatus.BAD_IDENTITY,
                 port=settings.port,
                 identity=identity,
-                detail=f"unexpected identity {identity!r}",
+                detail=detail,
             )
 
         return HealthResult(
