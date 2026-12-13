@@ -12,8 +12,11 @@ class Settings(BaseSettings):
     # postgresql+psycopg://user:pass@localhost/masuratori
     database_url: str = "sqlite:///./masuratori.db"
 
-    # Expo dev server (web) origins.
+    # Expo dev server (web) origins. Set to [] when served behind Caddy on the same origin.
     cors_origins: list[str] = ["http://localhost:8081", "http://localhost:19006"]
+
+    # Keep interactive API docs (/docs, /redoc, /openapi.json) disabled by default.
+    enable_docs: bool = False
 
 
 settings = Settings()

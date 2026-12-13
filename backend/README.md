@@ -11,7 +11,8 @@ uv sync
 uv run uvicorn app.main:app --reload
 ```
 
-Interactive docs: http://localhost:8000/docs
+Interactive docs (`/docs`, `/redoc`, `/openapi.json`) are disabled by default.
+Set `ENABLE_DOCS=true` in `.env` for local development to expose http://localhost:8000/docs.
 
 The database is SQLite (`masuratori.db`) by default and the tables are created
 on startup. A database created before counters existed is upgraded in place:
