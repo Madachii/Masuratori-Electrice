@@ -1,15 +1,18 @@
 /**
- * Readings from the FastAPI backend (backend/ on the app/backend branch).
+ * Readings from the FastAPI backend.
  *
- * Set EXPO_PUBLIC_API_URL in .env.local, e.g. http://192.168.1.20:8000.
- * On a phone, use the laptop's IP address: "localhost" there is the phone itself.
- * Without it the app has nowhere to read from and shows an error.
+ * Defaults to the VPS HTTPS endpoint (`DEFAULT_API_URL`). Override with
+ * `EXPO_PUBLIC_API_URL` in `.env.local` if pointing at another server.
  */
 import type { MeasurementId } from '@/lib/measurements';
 import { DEFAULT_RATED_CURRENT, type Meter } from '@/lib/meters';
 import type { MeterSource, RawFrame } from '@/lib/source';
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
+export const DEFAULT_API_URL = 'https://68.210.37.120';
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL?.trim() || DEFAULT_API_URL).replace(
+  /\/+$/,
+  ''
+);
 
 /**
  * Reader field names (FIELDS in masuratori_electrice/measurements.py, branch app/pxr25) mapped
