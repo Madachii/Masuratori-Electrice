@@ -14,12 +14,14 @@ class Base(DeclarativeBase):
     pass
 
 
-def enable_sqlite_foreign_keys(engine: Engine) -> None:
-    """SQLite ignores foreign keys unless each connection turns them on."""
+def configure_sqlite(engine: Engine) -> None:
+    """Turn on foreign keys, WAL concurrency, and a busy timeout per connection."""
 
     @event.listens_for(engine, "connect")
     def _on_connect(dbapi_connection, _):
         dbapi_connection.execute("PRAGMA foreign_keys=ON")
+        dbapi_connection.execute("PRAGMA journal_mode=WAL")
+        dbapi_connection.execute("PRAGMA busy_timeout=5000")
 
 
 def make_engine(url: str) -> Engine:
@@ -29,7 +31,7 @@ def make_engine(url: str) -> Engine:
     # SQLite refuses use from another thread by default; FastAPI runs sync
     # endpoints in a thread pool, so turn that check off.
     engine = create_engine(url, connect_args={"check_same_thread": False})
-    enable_sqlite_foreign_keys(engine)
+    configure_sqlite(engine)
     return engine
 
 

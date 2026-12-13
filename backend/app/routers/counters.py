@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -55,12 +55,11 @@ def read_counter(code: str, session: SessionDep) -> Counter:
     status_code=status.HTTP_201_CREATED,
 )
 def create_reading(
-    code: str, batch: list[MeasurementIn], session: SessionDep
+    code: str,
+    batch: Annotated[list[MeasurementIn], Body(min_length=1, max_length=200)],
+    session: SessionDep,
 ) -> Reading:
     """Store one read cycle from the PXR reader for this counter."""
-    if not batch:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "empty batch")
-
     reading = Reading(
         counter=get_counter(session, code),
         measurements=[

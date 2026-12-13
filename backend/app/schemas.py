@@ -28,7 +28,7 @@ class CounterOut(BaseModel):
 
 class MeasurementIn(BaseModel):
     name: str = Field(max_length=64)
-    raw: float
+    raw: float = Field(allow_inf_nan=False)
     unit: str = Field(max_length=16)
 
 

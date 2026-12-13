@@ -18,5 +18,9 @@ class Settings(BaseSettings):
     # Keep interactive API docs (/docs, /redoc, /openapi.json) disabled by default.
     enable_docs: bool = False
 
+    # Salted hash of the API password key (generate with `uv run python -m app.auth`).
+    # The API fails closed (503) when empty so it can never be exposed accidentally.
+    api_password_hash: str = ""
+
 
 settings = Settings()
