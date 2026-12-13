@@ -493,7 +493,9 @@ async def _check_async(args: argparse.Namespace) -> int:
         print("  [SKIP] skipped (--skip-backend)")
         backend_ok = True
     else:
-        backend_ok, backend_detail = await check_backend(base_url)
+        backend_ok, backend_detail = await check_backend(
+            base_url, password=args.password
+        )
         if backend_ok:
             print(f"  [OK]   {backend_detail}")
         else:
@@ -851,12 +853,17 @@ async def _run_poll_async(
                         base_url,
                         unit_info.code,
                         f"Contor {unit_info.serial or unit_info.code}",
+                        password=args.password,
                     ):
                         registered.add(unit_info.code)
                     else:
                         print(f"unit {unit_info.unit:03d}: counter registration failed")
 
-                sent_ok = await send(measurements, counter_url(base_url, unit_info.code))
+                sent_ok = await send(
+                    measurements,
+                    counter_url(base_url, unit_info.code),
+                    password=args.password,
+                )
                 read_ok += 1
 
                 if not continuous or cycle == 1:
@@ -916,11 +923,15 @@ async def _simulate_async(args: argparse.Namespace) -> None:
         simulator = random.choice(simulators)
         code = simulator.counter_code
         if code not in registered and await ensure_counter(
-            base_url, code, f"Simulat {code}"
+            base_url, code, f"Simulat {code}", password=args.password
         ):
             registered.add(code)
 
-        await send(simulator.next(), counter_url(base_url, code))
+        await send(
+            simulator.next(),
+            counter_url(base_url, code),
+            password=args.password,
+        )
         elapsed = time.monotonic() - started
         await asyncio.sleep(max(0.0, 1.0 - elapsed))
 
@@ -1010,6 +1021,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--count", type=int, default=DEVICE_NAME_COUNT)
     parser.add_argument(
         "--url", help=f"backend base URL (default: {API_BASE})"
+    )
+    parser.add_argument(
+        "--password",
+        "-p",
+        help="backend API password key (sent in Authorization: Bearer header)",
     )
     parser.add_argument(
         "--counter-code",

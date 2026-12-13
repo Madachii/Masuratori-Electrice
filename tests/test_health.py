@@ -13,7 +13,7 @@ from masuratori_electrice.health import check, decode_ascii, read_serial
 from masuratori_electrice.measurements import decode_energy, decode_float, read_all
 from masuratori_electrice.models import HealthStatus, SerialSettings
 from masuratori_electrice.reader import read
-from masuratori_electrice.sender import counter_code, counter_url
+from masuratori_electrice.sender import _auth_headers, counter_code, counter_url
 from masuratori_electrice.simulator import SIMULATED_COUNTER_CODES, Simulator
 
 DEVICE_NAME = [0x4541, 0x544F, 0x4E20, 0x5058, 0x5232, 0x3500, 0x0000, 0x0000]
@@ -214,6 +214,14 @@ class SenderTests(unittest.TestCase):
         self.assertEqual(
             counter_url("http://localhost:8000/", "00600014270"),
             "http://localhost:8000/api/counters/00600014270/measurements",
+        )
+
+    def test_auth_headers(self) -> None:
+        self.assertEqual(_auth_headers(None), {})
+        self.assertEqual(_auth_headers(""), {})
+        self.assertEqual(
+            _auth_headers("my-secret"),
+            {"Authorization": "Bearer my-secret"},
         )
 
 

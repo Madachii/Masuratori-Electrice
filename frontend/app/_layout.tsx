@@ -1,5 +1,6 @@
 import '@/global.css';
 
+import { PasswordGate } from '@/components/password-gate';
 import { MeterProvider } from '@/hooks/meter-context';
 import { NAV_THEME } from '@/lib/theme';
 import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from '@expo-google-fonts/jetbrains-mono';
@@ -52,9 +53,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
       <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-      <MeterProvider>
-        <Stack screenOptions={{ headerShown: false }} />
-      </MeterProvider>
+      <PasswordGate>
+        <MeterProvider>
+          <Stack screenOptions={{ headerShown: false }} />
+        </MeterProvider>
+      </PasswordGate>
       <PortalHost />
     </ThemeProvider>
   );

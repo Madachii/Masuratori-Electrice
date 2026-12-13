@@ -59,8 +59,49 @@ export const hasSeries = (id: MeasurementId) => id in ID_TO_NAME;
 
 const NO_URL = 'Adresa backendului nu este setată (EXPO_PUBLIC_API_URL în .env.local)';
 
+/** Held only in memory for this session; never persisted to storage or the app bundle. */
+let apiPassword: string | null = null;
+const unauthorizedListeners = new Set<() => void>();
+
+export function setApiPassword(password: string | null): void {
+  apiPassword = password;
+}
+
+export function getApiPassword(): string | null {
+  return apiPassword;
+}
+
+export function subscribeUnauthorized(listener: () => void): () => void {
+  unauthorizedListeners.add(listener);
+  return () => {
+    unauthorizedListeners.delete(listener);
+  };
+}
+
+function authHeaders(password = apiPassword): HeadersInit | undefined {
+  return password ? { Authorization: `Bearer ${password}` } : undefined;
+}
+
+/** Verify a password against the backend and store it in memory on success. */
+export async function verifyPassword(password: string, baseUrl = API_URL): Promise<void> {
+  if (!baseUrl) throw new Error(NO_URL);
+  const trimmed = password.trim();
+  if (!trimmed) throw new Error('Invalid password');
+  const response = await fetch(`${baseUrl}/api/health`, {
+    headers: authHeaders(trimmed),
+  });
+  if (response.status === 401) throw new Error('Invalid password');
+  if (!response.ok) throw new Error(`Backendul a răspuns cu ${response.status}`);
+  apiPassword = trimmed;
+}
+
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetch(url, { headers: authHeaders() });
+  if (response.status === 401) {
+    apiPassword = null;
+    for (const listener of unauthorizedListeners) listener();
+    throw new Error('Unauthorized');
+  }
   if (!response.ok) throw new Error(`Backendul a răspuns cu ${response.status}`);
   return response.json();
 }

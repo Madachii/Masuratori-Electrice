@@ -233,10 +233,12 @@ class CliCheckAndRunTests(unittest.TestCase):
                 SimpleNamespace(name="intensity_l1", raw=12.5, unit="A", device_id=device_id),
             ]
 
-        async def fake_send(measurements, url):
+        async def fake_send(measurements, url, *, password=None):
             sent_urls.append(url)
+            self.assertEqual(password, "secret-key")
             return True
 
+        ensure_mock = AsyncMock(return_value=True)
         buf = io.StringIO()
         with (
             patch("masuratori_electrice.cli.available_ports", return_value=["COM8"]),
@@ -245,13 +247,15 @@ class CliCheckAndRunTests(unittest.TestCase):
             patch("masuratori_electrice.cli.read_serial", new=fake_read_serial),
             patch("masuratori_electrice.cli.read_word_order", new=fake_read_word_order),
             patch("masuratori_electrice.cli.read_all", new=fake_read_all),
-            patch("masuratori_electrice.cli.ensure_counter", new=AsyncMock(return_value=True)),
+            patch("masuratori_electrice.cli.ensure_counter", new=ensure_mock),
             patch("masuratori_electrice.cli.send", new=fake_send),
             redirect_stdout(buf),
         ):
-            code = main(["--once"])
+            code = main(["--once", "--password", "secret-key"])
 
         self.assertEqual(code, 0)
+        for call in ensure_mock.await_args_list:
+            self.assertEqual(call.kwargs.get("password"), "secret-key")
         self.assertEqual(
             sent_urls,
             [
