@@ -1,4 +1,4 @@
-"""Password-key hashing and FastAPI request authentication.
+"""Password-key hashing, signed session cookies, and FastAPI authentication.
 
 Run ``python -m app.auth`` to generate a fresh random key and its stored hash.
 """
@@ -8,9 +8,13 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
+import time
 from typing import Annotated
 
-from fastapi import Header, HTTPException, status
+from fastapi import Cookie, Header, HTTPException, status
+
+SESSION_COOKIE_NAME = "masuratori_session"
+SESSION_TTL_SECONDS = 12 * 3600
 
 
 def hash_password(password: str) -> str:
@@ -52,7 +56,36 @@ def verify_password(candidate: str, stored_hash: str) -> bool:
     return False
 
 
-def _extract_token(authorization: str | None, x_api_key: str | None) -> str | None:
+def _session_key(stored_hash: str) -> bytes:
+    return hashlib.sha256(f"session:{stored_hash.strip()}".encode()).digest()
+
+
+def create_session_token(
+    stored_hash: str, *, ttl_seconds: int = SESSION_TTL_SECONDS
+) -> str:
+    """Create an HMAC-signed session token tied to ``stored_hash``."""
+    expires_at = int(time.time()) + ttl_seconds
+    payload = str(expires_at).encode()
+    sig = hmac.new(_session_key(stored_hash), payload, hashlib.sha256).hexdigest()
+    return f"{expires_at}.{sig}"
+
+
+def verify_session_token(token: str | None, stored_hash: str) -> bool:
+    """Verify an HMAC-signed session token and check expiry."""
+    if not token or not stored_hash.strip():
+        return False
+    expires_str, sep, provided_sig = token.partition(".")
+    if not sep or not expires_str.isdigit() or not provided_sig:
+        return False
+    if int(expires_str) < int(time.time()):
+        return False
+    expected_sig = hmac.new(
+        _session_key(stored_hash), expires_str.encode(), hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(provided_sig, expected_sig)
+
+
+def extract_token(authorization: str | None, x_api_key: str | None) -> str | None:
     if authorization:
         scheme, _, token = authorization.partition(" ")
         if scheme.lower() == "bearer" and token.strip():
@@ -63,12 +96,15 @@ def _extract_token(authorization: str | None, x_api_key: str | None) -> str | No
 
 
 def make_auth_dependency(password_hash: str):
-    """Build a FastAPI dependency that locks every route behind ``password_hash``."""
+    """Build a FastAPI dependency that locks routes behind ``password_hash``."""
     configured_hash = password_hash.strip()
 
     def require_auth(
         authorization: Annotated[str | None, Header()] = None,
         x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+        session_cookie: Annotated[
+            str | None, Cookie(alias=SESSION_COOKIE_NAME)
+        ] = None,
     ) -> None:
         if not configured_hash:
             raise HTTPException(
@@ -76,7 +112,10 @@ def make_auth_dependency(password_hash: str):
                 detail="API authentication is not configured",
             )
 
-        candidate = _extract_token(authorization, x_api_key)
+        if verify_session_token(session_cookie, configured_hash):
+            return
+
+        candidate = extract_token(authorization, x_api_key)
         if candidate is None or not verify_password(candidate, configured_hash):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,

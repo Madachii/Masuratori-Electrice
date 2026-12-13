@@ -85,6 +85,19 @@ function authHeaders(password = apiPassword): HeadersInit | undefined {
   return password ? { Authorization: `Bearer ${password}` } : undefined;
 }
 
+/** Check whether the browser already holds a valid HttpOnly session cookie. */
+export async function checkSession(baseUrl = API_URL): Promise<boolean> {
+  if (!baseUrl) return false;
+  try {
+    const response = await fetch(`${baseUrl}/api/auth/check`, {
+      credentials: 'same-origin',
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Verify a password against the backend and store it in memory on success. */
 export async function verifyPassword(password: string, baseUrl = API_URL): Promise<void> {
   if (!baseUrl) throw new Error(NO_URL);
@@ -92,6 +105,7 @@ export async function verifyPassword(password: string, baseUrl = API_URL): Promi
   if (!trimmed) throw new Error('Invalid password');
   const response = await fetch(`${baseUrl}/api/health`, {
     headers: authHeaders(trimmed),
+    credentials: 'same-origin',
   });
   if (response.status === 401) throw new Error('Invalid password');
   if (!response.ok) throw new Error(`Backendul a răspuns cu ${response.status}`);
@@ -99,7 +113,10 @@ export async function verifyPassword(password: string, baseUrl = API_URL): Promi
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const response = await fetch(url, { headers: authHeaders() });
+  const response = await fetch(url, {
+    headers: authHeaders(),
+    credentials: 'same-origin',
+  });
   if (response.status === 401) {
     apiPassword = null;
     for (const listener of unauthorizedListeners) listener();

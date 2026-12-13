@@ -5,15 +5,22 @@ from __future__ import annotations
 import math
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .auth import make_auth_dependency
+from .auth import (
+    SESSION_COOKIE_NAME,
+    create_session_token,
+    extract_token,
+    make_auth_dependency,
+    verify_password,
+    verify_session_token,
+)
 from .config import Settings, settings
 from .db import Base, engine
 from .migrations import upgrade_schema
@@ -38,12 +45,12 @@ def _sanitize_validation_errors(obj: Any) -> Any:
 
 
 def create_app(app_settings: Settings = settings) -> FastAPI:
-    require_auth = make_auth_dependency(app_settings.api_password_hash)
+    configured_hash = app_settings.api_password_hash.strip()
+    require_auth = make_auth_dependency(configured_hash)
 
     application = FastAPI(
         title="Masuratori Electrice",
         lifespan=lifespan,
-        dependencies=[Depends(require_auth)],
         docs_url="/docs" if app_settings.enable_docs else None,
         redoc_url="/redoc" if app_settings.enable_docs else None,
         openapi_url="/openapi.json" if app_settings.enable_docs else None,
@@ -66,10 +73,55 @@ def create_app(app_settings: Settings = settings) -> FastAPI:
             allow_headers=["*"],
         )
 
-    application.include_router(counters.router)
-    application.include_router(measurements.router)
+    auth_deps = [Depends(require_auth)]
+    application.include_router(counters.router, dependencies=auth_deps)
+    application.include_router(measurements.router, dependencies=auth_deps)
 
-    @application.get("/api/health", tags=["health"])
+    @application.post("/api/auth/session", tags=["auth"])
+    def create_session(
+        response: Response,
+        authorization: Annotated[str | None, Header()] = None,
+        x_api_key: Annotated[str | None, Header(alias="X-API-Key")] = None,
+    ) -> dict[str, str]:
+        if not configured_hash:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="API authentication is not configured",
+            )
+        candidate = extract_token(authorization, x_api_key)
+        if candidate is None or not verify_password(candidate, configured_hash):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Unauthorized",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+        token = create_session_token(configured_hash)
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=token,
+            httponly=True,
+            secure=True,
+            samesite="strict",
+            path="/",
+        )
+        return {"status": "ok"}
+
+    @application.get("/api/auth/check", tags=["auth"])
+    def check_session(
+        session_cookie: Annotated[
+            str | None, Cookie(alias=SESSION_COOKIE_NAME)
+        ] = None,
+    ) -> dict[str, str]:
+        if not configured_hash or not verify_session_token(
+            session_cookie, configured_hash
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Unauthorized",
+            )
+        return {"status": "ok"}
+
+    @application.get("/api/health", tags=["health"], dependencies=auth_deps)
     def health() -> dict[str, str]:
         return {"status": "ok"}
 

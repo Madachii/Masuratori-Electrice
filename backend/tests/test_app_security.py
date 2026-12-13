@@ -64,6 +64,36 @@ def test_accepts_valid_bearer_or_api_key_header() -> None:
     assert r2.json() == {"status": "ok"}
 
 
+def test_session_cookie_flow() -> None:
+    client = TestClient(create_app(_settings()), base_url="https://testserver")
+
+    # Unauthenticated check fails
+    assert client.get("/api/auth/check").status_code == 401
+    # Wrong password rejected with 401
+    assert (
+        client.post(
+            "/api/auth/session", headers={"Authorization": "Bearer wrong"}
+        ).status_code
+        == 401
+    )
+
+    # Valid password issues HttpOnly Secure SameSite=Strict session cookie
+    login = client.post(
+        "/api/auth/session",
+        headers={"Authorization": f"Bearer {TEST_PASSWORD}"},
+    )
+    assert login.status_code == 200
+    set_cookie = login.headers.get("set-cookie", "").lower()
+    assert "httponly" in set_cookie
+    assert "secure" in set_cookie
+    assert "samesite=strict" in set_cookie
+
+    # Subsequent check and API calls succeed via cookie alone
+    assert client.get("/api/auth/check").status_code == 200
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/counters").status_code == 200
+
+
 def test_docs_disabled_by_default() -> None:
     client = TestClient(create_app(_settings()))
 

@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import {
+  checkSession,
   getApiPassword,
   setApiPassword,
   subscribeUnauthorized,
@@ -14,9 +15,25 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 /** Full-screen password prompt shown until the backend accepts the entered password. */
 export function PasswordGate({ children }: { children: React.ReactNode }) {
   const [unlocked, setUnlocked] = React.useState(() => getApiPassword() !== null);
+  const [checkingSession, setCheckingSession] = React.useState(
+    () => Platform.OS === 'web' && getApiPassword() === null
+  );
   const [value, setValue] = React.useState('');
   const [checking, setChecking] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (Platform.OS !== 'web' || unlocked) return;
+    let alive = true;
+    checkSession().then((ok) => {
+      if (!alive) return;
+      if (ok) setUnlocked(true);
+      setCheckingSession(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [unlocked]);
 
   React.useEffect(
     () =>
@@ -45,6 +62,7 @@ export function PasswordGate({ children }: { children: React.ReactNode }) {
   }, [checking, value]);
 
   if (unlocked) return <>{children}</>;
+  if (checkingSession) return <SafeAreaView className="flex-1 bg-background" />;
 
   return (
     <SafeAreaView className="flex-1 bg-background">
