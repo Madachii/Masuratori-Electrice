@@ -8,7 +8,7 @@ import type { MeasurementId } from '@/lib/measurements';
 import { DEFAULT_RATED_CURRENT, type Meter } from '@/lib/meters';
 import type { MeterSource, RawFrame } from '@/lib/source';
 
-export const DEFAULT_API_URL = 'https://68.210.37.120';
+export const DEFAULT_API_URL = 'https://masuratori.austriaeast.cloudapp.azure.com';
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL?.trim() || DEFAULT_API_URL).replace(
   /\/+$/,
   ''
